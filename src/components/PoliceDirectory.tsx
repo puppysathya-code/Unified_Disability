@@ -227,8 +227,8 @@ export function PoliceDirectory() {
           onClick={() => { setTab('officers'); setPage(1); }}
         >
           {isTa
-            ? `உயர் அதிகாரிகள் / SP / COP / DSP (${data ? fmt(data.totals.officers) : '676'})`
-            : `Senior Officers / SP / COP / DSP (${data ? fmt(data.totals.officers) : '676'})`}
+            ? `உயர் அதிகாரிகள் / SP / COP (${data ? fmt(data.totals.officers) : '676'})`
+            : `Senior Officers / SP / COP (${data ? fmt(data.totals.officers) : '676'})`}
         </button>
       </div>
 

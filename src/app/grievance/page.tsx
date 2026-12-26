@@ -172,8 +172,7 @@ export default function GrievancePage() {
             if (!em || !em.includes('@') || seenEmail.has(em)) continue;
             const rankStr = String(o.rank || '');
             const isSp = /SUPERINTENDENT OF POLICE\s*[-–\uFFFD]?\s*SP\b|COMMISSIONER OF POLICE\s*[-–]?\s*COP\b/i.test(rankStr) && !/ADDITIONAL|DEPUTY|ASSISTANT/i.test(rankStr);
-            const isDsp = /DEPUTY SUPERINTENDENT OF POLICE|ASSISTANT COMMISSIONER OF POLICE/i.test(rankStr);
-            if (!isSp && !isDsp) continue;
+            if (!isSp) continue;
             seenEmail.add(em);
             mergedOfficers.push({
               unitName: o.unitName,
@@ -182,7 +181,7 @@ export default function GrievancePage() {
               place: o.place,
               contact: o.contact,
               email: o.email,
-              group: isSp ? 'sp' : 'dsp'
+              group: 'sp'
             });
           }
         }
@@ -224,7 +223,6 @@ export default function GrievancePage() {
   };
 
   const spOfficers = useMemo(() => seniorOfficers.filter((o) => o.group === 'sp'), [seniorOfficers]);
-  const dspOfficers = useMemo(() => seniorOfficers.filter((o) => o.group === 'dsp'), [seniorOfficers]);
 
   const buildComplaintText = (refId?: string | null) => {
     const cat = COMPLAINT_CATEGORIES.find((c) => c.id === complaintType);
@@ -233,7 +231,7 @@ export default function GrievancePage() {
       `=== ${isTa ? 'மாற்றுத்திறனாளிகள் பாதுகாப்பு புகார்' : 'PwD PROTECTION COMPLAINT'} ===`,
       refId ? `Reference ID: ${refId}` : 'Status: Draft Preview',
       `To (Official Emails): ${toRecipientEmails.join(', ') || 'Select District & Police Station'}`,
-      `CC (SP / COP & DSP / ACP): ${ccRecipientEmails.join(', ') || 'None selected'}`,
+      `CC (SP / COP): ${ccRecipientEmails.join(', ') || 'None selected'}`,
       '',
       `1. District: ${selectedDistrict ? `${selectedDistrict.nameEn} (${selectedDistrict.nameTa})` : '—'}`,
       `2. Police Station: ${selectedStation ? `${selectedStation.station} (${selectedStation.unitName}) ${selectedStation.email ? `| ${selectedStation.email}` : ''}` : '—'}`,
@@ -354,8 +352,8 @@ export default function GrievancePage() {
             </h1>
             <p>
               {isTa
-                ? 'அனைத்து விவரங்களையும் துல்லியமாக நிரப்பவும். உங்கள் புகார் சம்பந்தப்பட்ட மாவட்ட ஆட்சியர், நல அலுவலர் (DDAWO), காவல் நிலையம் மற்றும் மாவட்ட SP / COP, DSP / ACP ஆகியோருக்கு மின்னஞ்சல் நகலுடன் (CC) உடனடியாக அனுப்பத் தயாரிக்கப்படும்.'
-                : 'Fill in all details accurately. Your complaint is prepared with verified emails for the District Collector, DDAWO Officer, selected Police Station, and CC copies to District SP / COP & DSP / ACP.'}
+                ? 'அனைத்து விவரங்களையும் துல்லியமாக நிரப்பவும். உங்கள் புகார் சம்பந்தப்பட்ட மாவட்ட ஆட்சியர், நல அலுவலர் (DDAWO), காவல் நிலையம் மற்றும் மாவட்ட SP / COP ஆகியோருக்கு மின்னஞ்சல் நகலுடன் (CC) உடனடியாக அனுப்பத் தயாரிக்கப்படும்.'
+                : 'Fill in all details accurately. Your complaint is prepared with verified emails for the District Collector, DDAWO Officer, selected Police Station, and CC copy to District SP / COP.'}
             </p>
           </div>
           <a href="tel:112" className="btn btn--emergency">
@@ -377,7 +375,7 @@ export default function GrievancePage() {
               </p>
               {ccRecipientEmails.length > 0 && (
                 <p>
-                  <strong>{isTa ? 'நகல் (CC — SP / COP & DSP / ACP):' : 'CC (SP / COP & DSP / ACP):'}</strong>{' '}
+                  <strong>{isTa ? 'நகல் (CC — SP / COP):' : 'CC (SP / COP):'}</strong>{' '}
                   <span lang="en">{ccRecipientEmails.join(', ')}</span>
                 </p>
               )}
@@ -508,8 +506,8 @@ export default function GrievancePage() {
                         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
                           <strong>
                             {isTa
-                              ? `நகல் பெறுநர்கள் (CC — SP / COP & DSP / ACP: ${selectedCcEmails.length}/${seniorOfficers.length})`
-                              : `CC Copies (SP / COP & DSP / ACP: ${selectedCcEmails.length}/${seniorOfficers.length})`}
+                              ? `நகல் பெறுநர்கள் (CC — SP / COP: ${selectedCcEmails.length}/${seniorOfficers.length})`
+                              : `CC Copies (SP / COP: ${selectedCcEmails.length}/${seniorOfficers.length})`}
                           </strong>
                           <div style={{ display: 'flex', gap: '0.4rem' }}>
                             <button
@@ -532,7 +530,7 @@ export default function GrievancePage() {
                         </div>
 
                         {spOfficers.length > 0 && (
-                          <div style={{ marginBottom: '0.5rem' }}>
+                          <div>
                             <div style={{ fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.25rem' }}>
                               {isTa ? 'SP / COP (மாவட்ட காவல் கண்காணிப்பாளர் / ஆணையர்):' : 'SP / COP (Superintendent / Commissioner of Police):'}
                             </div>
@@ -551,30 +549,6 @@ export default function GrievancePage() {
                               ))}
                             </div>
                           </div>
-                        )}
-
-                        {dspOfficers.length > 0 && (
-                          <details open={dspOfficers.length <= 10}>
-                            <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '0.86rem', paddingBlock: '0.2rem' }}>
-                              {isTa
-                                ? `DSP / ACP (${dspOfficers.length} துணைக் கோட்ட அதிகாரிகள் — நகல் இணைக்கப்பட்டுள்ளது)`
-                                : `DSP / ACP (${dspOfficers.length} Sub-Division Officers — attached in CC)`}
-                            </summary>
-                            <div style={{ display: 'grid', gap: '0.25rem', marginTop: '0.35rem', maxHeight: '220px', overflowY: 'auto' }}>
-                              {dspOfficers.map((o) => (
-                                <label key={o.email} className="switch-row" style={{ minHeight: '28px', fontSize: '0.86rem' }}>
-                                  <input
-                                    type="checkbox"
-                                    checked={selectedCcEmails.includes(o.email)}
-                                    onChange={() => toggleCcEmail(o.email)}
-                                  />
-                                  <span>
-                                    <strong>{o.place || o.unitName}</strong> ({o.unitName}) — <span lang="en">{o.email}</span>
-                                  </span>
-                                </label>
-                              ))}
-                            </div>
-                          </details>
                         )}
                       </div>
                     )}
