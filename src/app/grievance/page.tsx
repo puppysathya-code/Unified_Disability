@@ -38,6 +38,19 @@ interface FormErrors {
   mobile?: string;
 }
 
+const STATE_COMMISSIONERATE_CC = [
+  {
+    email: 'scd.tn@nic.in',
+    labelEn: 'State Commissionerate for Welfare of the Differently Abled (NIC)',
+    labelTa: 'மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம் (NIC)'
+  },
+  {
+    email: 'scdatn@gmail.com',
+    labelEn: 'State Commissionerate for Welfare of the Differently Abled (Gmail)',
+    labelTa: 'மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம் (Gmail)'
+  }
+] as const;
+
 const COMPLAINT_CATEGORIES = [
   { id: 'protection', en: 'Abuse / Violence / Harassment / Neglect (RPwD Sec. 7 & 92)', ta: 'வன்முறை / துன்புறுத்தல் / புறக்கணிப்பு (RPwD பிரிவு 7 & 92)' },
   { id: 'discrimination', en: 'Discrimination / Denial of Rights (RPwD Sec. 3)', ta: 'பாகுபாடு / உரிமை மறுப்பு (RPwD பிரிவு 3)' },
@@ -74,6 +87,9 @@ export default function GrievancePage() {
   const [districtId, setDistrictId] = useState('');
   const [stations, setStations] = useState<PoliceStationOption[]>([]);
   const [seniorOfficers, setSeniorOfficers] = useState<SeniorOfficerOption[]>([]);
+  const [selectedStateCcEmails, setSelectedStateCcEmails] = useState<string[]>(() =>
+    STATE_COMMISSIONERATE_CC.map((c) => c.email)
+  );
   const [selectedCcEmails, setSelectedCcEmails] = useState<string[]>([]);
   const [stationsLoading, setStationsLoading] = useState(false);
   const [selectedStationKey, setSelectedStationKey] = useState('');
@@ -213,15 +229,24 @@ export default function GrievancePage() {
   }, [selectedDistrict, selectedStation]);
 
   const ccRecipientEmails = useMemo(
-    () => Array.from(new Set(selectedCcEmails.filter((em) => em.includes('@')))),
-    [selectedCcEmails]
+    () =>
+      Array.from(
+        new Set([...selectedStateCcEmails, ...selectedCcEmails].filter((em) => em.includes('@')))
+      ),
+    [selectedStateCcEmails, selectedCcEmails]
   );
+
+  const toggleStateCcEmail = (em: string) => {
+    setSelectedStateCcEmails((prev) => (prev.includes(em) ? prev.filter((x) => x !== em) : [...prev, em]));
+  };
 
   const toggleCcEmail = (em: string) => {
     setSelectedCcEmails((prev) => (prev.includes(em) ? prev.filter((x) => x !== em) : [...prev, em]));
   };
 
   const spOfficers = useMemo(() => seniorOfficers.filter((o) => o.group === 'sp'), [seniorOfficers]);
+
+  const totalCcOptionsCount = STATE_COMMISSIONERATE_CC.length + seniorOfficers.length;
 
   const buildComplaintText = (refId?: string | null) => {
     const cat = COMPLAINT_CATEGORIES.find((c) => c.id === complaintType);
@@ -230,7 +255,7 @@ export default function GrievancePage() {
       `=== ${isTa ? 'மாற்றுத்திறனாளிகள் பாதுகாப்பு புகார்' : 'PwD PROTECTION COMPLAINT'} ===`,
       refId ? `Reference ID: ${refId}` : 'Status: Draft Preview',
       `To (Official Emails): ${toRecipientEmails.join(', ') || 'Select District & Police Station'}`,
-      `CC (SP / COP): ${ccRecipientEmails.join(', ') || 'None selected'}`,
+      `CC (State Commissionerate / SP / COP): ${ccRecipientEmails.join(', ') || 'None selected'}`,
       '',
       `1. District: ${selectedDistrict ? `${selectedDistrict.nameEn} (${selectedDistrict.nameTa})` : '—'}`,
       `2. Police Station: ${selectedStation ? `${selectedStation.station} (${selectedStation.unitName}) ${selectedStation.email ? `| ${selectedStation.email}` : ''}` : '—'}`,
@@ -351,8 +376,8 @@ export default function GrievancePage() {
             </h1>
             <p>
               {isTa
-                ? 'அனைத்து விவரங்களையும் துல்லியமாக நிரப்பவும். உங்கள் புகார் சம்பந்தப்பட்ட மாவட்ட ஆட்சியர், நல அலுவலர் (DDAWO), காவல் நிலையம் மற்றும் மாவட்ட SP / COP ஆகியோருக்கு மின்னஞ்சல் நகலுடன் (CC) உடனடியாக அனுப்பத் தயாரிக்கப்படும்.'
-                : 'Fill in all details accurately. Your complaint is prepared with verified emails for the District Collector, DDAWO Officer, selected Police Station, and CC copy to District SP / COP.'}
+                ? 'அனைத்து விவரங்களையும் துல்லியமாக நிரப்பவும். உங்கள் புகார் சம்பந்தப்பட்ட மாவட்ட ஆட்சியர், நல அலுவலர் (DDAWO), காவல் நிலையம் ஆகியோருக்கும், மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம் (scd.tn@nic.in, scdatn@gmail.com) மற்றும் மாவட்ட SP / COP ஆகியோருக்கு மின்னஞ்சல் நகலுடன் (CC) உடனடியாக அனுப்பத் தயாரிக்கப்படும்.'
+                : 'Fill in all details accurately. Your complaint is prepared with verified emails for the District Collector, DDAWO Officer, selected Police Station, and CC copy to the State Commissionerate (scd.tn@nic.in, scdatn@gmail.com) and District SP / COP.'}
             </p>
           </div>
           <a href="tel:112" className="btn btn--emergency">
@@ -374,7 +399,7 @@ export default function GrievancePage() {
               </p>
               {ccRecipientEmails.length > 0 && (
                 <p>
-                  <strong>{isTa ? 'நகல் (CC — SP / COP):' : 'CC (SP / COP):'}</strong>{' '}
+                  <strong>{isTa ? 'நகல் (CC — மாநில ஆணையரகம் / SP / COP):' : 'CC (State Commissionerate / SP / COP):'}</strong>{' '}
                   <span lang="en">{ccRecipientEmails.join(', ')}</span>
                 </p>
               )}
@@ -469,8 +494,8 @@ export default function GrievancePage() {
                   </div>
                 </div>
 
-                {selectedDistrict && (
-                  <div className="callout callout--success" style={{ marginTop: '1rem', marginBottom: 0 }}>
+                <div className="callout callout--success" style={{ marginTop: '1rem', marginBottom: 0 }}>
+                  {selectedDistrict && (
                     <p style={{ margin: 0, fontSize: '0.93rem' }}>
                       <strong>{isTa ? 'அதிகாரப்பூர்வ மின்னஞ்சல் பெறுநர்கள் (TO):' : 'Verified Official Recipients (TO):'}</strong><br />
                       • <strong>{isTa ? 'மாவட்ட ஆட்சியர்:' : 'District Collector:'}</strong>{' '}
@@ -499,60 +524,84 @@ export default function GrievancePage() {
                         </>
                       )}
                     </p>
+                  )}
 
-                    {seniorOfficers.length > 0 && (
-                      <div style={{ marginTop: '0.85rem', paddingTop: '0.75rem', borderTop: '1px solid var(--success)' }}>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                          <strong>
-                            {isTa
-                              ? `நகல் பெறுநர்கள் (CC — SP / COP: ${selectedCcEmails.length}/${seniorOfficers.length})`
-                              : `CC Copies (SP / COP: ${selectedCcEmails.length}/${seniorOfficers.length})`}
-                          </strong>
-                          <div style={{ display: 'flex', gap: '0.4rem' }}>
-                            <button
-                              type="button"
-                              className="btn btn--ghost btn--sm"
-                              style={{ minHeight: '30px', padding: '0.1rem 0.55rem', fontSize: '0.8rem' }}
-                              onClick={() => setSelectedCcEmails(seniorOfficers.map((o) => o.email))}
-                            >
-                              {isTa ? 'அனைத்தும் தேர்வு' : 'Select All'}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn--ghost btn--sm"
-                              style={{ minHeight: '30px', padding: '0.1rem 0.55rem', fontSize: '0.8rem' }}
-                              onClick={() => setSelectedCcEmails([])}
-                            >
-                              {isTa ? 'நீக்கு' : 'Clear'}
-                            </button>
-                          </div>
+                  <div style={selectedDistrict ? { marginTop: '0.85rem', paddingTop: '0.75rem', borderTop: '1px solid var(--success)' } : {}}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                      <strong>
+                        {isTa
+                          ? `நகல் பெறுநர்கள் (CC — மாநில ஆணையரகம் / SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
+                          : `CC Copies (State Commissionerate / SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`}
+                      </strong>
+                      <div style={{ display: 'flex', gap: '0.4rem' }}>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          style={{ minHeight: '30px', padding: '0.1rem 0.55rem', fontSize: '0.8rem' }}
+                          onClick={() => {
+                            setSelectedStateCcEmails(STATE_COMMISSIONERATE_CC.map((c) => c.email));
+                            setSelectedCcEmails(seniorOfficers.map((o) => o.email));
+                          }}
+                        >
+                          {isTa ? 'அனைத்தும் தேர்வு' : 'Select All'}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          style={{ minHeight: '30px', padding: '0.1rem 0.55rem', fontSize: '0.8rem' }}
+                          onClick={() => {
+                            setSelectedStateCcEmails([]);
+                            setSelectedCcEmails([]);
+                          }}
+                        >
+                          {isTa ? 'நீக்கு' : 'Clear'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: spOfficers.length > 0 ? '0.65rem' : 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.25rem' }}>
+                        {isTa ? 'மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம்:' : 'State Commissionerate for Welfare of the Differently Abled:'}
+                      </div>
+                      <div style={{ display: 'grid', gap: '0.25rem' }}>
+                        {STATE_COMMISSIONERATE_CC.map((c) => (
+                          <label key={c.email} className="switch-row" style={{ minHeight: '28px', fontSize: '0.88rem' }}>
+                            <input
+                              type="checkbox"
+                              checked={selectedStateCcEmails.includes(c.email)}
+                              onChange={() => toggleStateCcEmail(c.email)}
+                            />
+                            <span>
+                              <strong>{isTa ? c.labelTa : c.labelEn}</strong> (<a href={`mailto:${c.email}`} lang="en">{c.email}</a>)
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    {spOfficers.length > 0 && (
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.25rem' }}>
+                          {isTa ? 'SP / COP (மாவட்ட காவல் கண்காணிப்பாளர் / ஆணையர்):' : 'SP / COP (Superintendent / Commissioner of Police):'}
                         </div>
-
-                        {spOfficers.length > 0 && (
-                          <div>
-                            <div style={{ fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.25rem' }}>
-                              {isTa ? 'SP / COP (மாவட்ட காவல் கண்காணிப்பாளர் / ஆணையர்):' : 'SP / COP (Superintendent / Commissioner of Police):'}
-                            </div>
-                            <div style={{ display: 'grid', gap: '0.25rem' }}>
-                              {spOfficers.map((o) => (
-                                <label key={o.email} className="switch-row" style={{ minHeight: '28px', fontSize: '0.88rem' }}>
-                                  <input
-                                    type="checkbox"
-                                    checked={selectedCcEmails.includes(o.email)}
-                                    onChange={() => toggleCcEmail(o.email)}
-                                  />
-                                  <span>
-                                    <strong>{o.unitName}</strong> — {o.officer} (<span lang="en">{o.email}</span>)
-                                  </span>
-                                </label>
-                              ))}
-                            </div>
-                          </div>
-                        )}
+                        <div style={{ display: 'grid', gap: '0.25rem' }}>
+                          {spOfficers.map((o) => (
+                            <label key={o.email} className="switch-row" style={{ minHeight: '28px', fontSize: '0.88rem' }}>
+                              <input
+                                type="checkbox"
+                                checked={selectedCcEmails.includes(o.email)}
+                                onChange={() => toggleCcEmail(o.email)}
+                              />
+                              <span>
+                                <strong>{o.unitName}</strong> — {o.officer} (<span lang="en">{o.email}</span>)
+                              </span>
+                            </label>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
-                )}
+                </div>
               </section>
 
               {/* Section 3 */}
@@ -876,6 +925,13 @@ export default function GrievancePage() {
             <div className="dl-row" style={{ justifyContent: 'space-between' }}>
               <dt>{isTa ? 'வீடியோ / சைகை மொழி உதவி:' : 'Video / Sign Language:'}</dt>
               <dd><a href="tel:9700799993" style={{ fontWeight: 700 }} lang="en">97007-99993</a></dd>
+            </div>
+            <div className="dl-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.35rem' }}>
+              <dt>{isTa ? 'மாநில ஆணையரகம் மின்னஞ்சல்:' : 'State Commissionerate Email:'}</dt>
+              <dd style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.15rem' }}>
+                <a href="mailto:scd.tn@nic.in" style={{ fontWeight: 700 }} lang="en">scd.tn@nic.in</a>
+                <a href="mailto:scdatn@gmail.com" style={{ fontWeight: 700 }} lang="en">scdatn@gmail.com</a>
+              </dd>
             </div>
           </dl>
         </section>
