@@ -65,7 +65,7 @@ export async function GET(req: NextRequest) {
   const query = (sp.get('q') || '').trim().toLowerCase();
   const onlyEmail = sp.get('onlyEmail') === '1';
   const format = (sp.get('format') || 'json').toLowerCase();
-  const allowedLimits = new Set([10, 20, 50, 100]);
+  const allowedLimits = new Set([10, 20, 50, 100, 250]);
   const rawLimit = Number(sp.get('limit') || 20);
   const limit = allowedLimits.has(rawLimit) ? rawLimit : 20;
   const requestedPage = Math.max(1, Number(sp.get('page') || 1) || 1);

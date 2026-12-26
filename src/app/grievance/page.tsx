@@ -6,6 +6,13 @@ import { useA11y } from '@/context/A11yContext';
 import { DISTRICTS } from '@/data/districts';
 import { RPWD_DISABILITIES } from '@/data/i18n';
 import { AccessibleModal } from '@/components/AccessibleModal';
+import {
+  STATE_COMMISSIONERATE_CC,
+  getPoliceUnitsForDistrict,
+  isDistrictSpOrCopRank,
+  isPriorityComplaintCategory,
+  resolveAuthorityEmails
+} from '@/lib/complaintRouting';
 
 interface PoliceStationOption {
   unitName: string;
@@ -38,19 +45,6 @@ interface FormErrors {
   mobile?: string;
 }
 
-const STATE_COMMISSIONERATE_CC = [
-  {
-    email: 'scd.tn@nic.in',
-    labelEn: 'State Commissionerate for Welfare of the Differently Abled (NIC)',
-    labelTa: 'மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம் (NIC)'
-  },
-  {
-    email: 'scdatn@gmail.com',
-    labelEn: 'State Commissionerate for Welfare of the Differently Abled (Gmail)',
-    labelTa: 'மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம் (Gmail)'
-  }
-] as const;
-
 const COMPLAINT_CATEGORIES = [
   { id: 'protection', en: 'Abuse / Violence / Harassment / Neglect (RPwD Sec. 7 & 92)', ta: 'வன்முறை / துன்புறுத்தல் / புறக்கணிப்பு (RPwD பிரிவு 7 & 92)' },
   { id: 'discrimination', en: 'Discrimination / Denial of Rights (RPwD Sec. 3)', ta: 'பாகுபாடு / உரிமை மறுப்பு (RPwD பிரிவு 3)' },
@@ -62,20 +56,6 @@ const COMPLAINT_CATEGORIES = [
   { id: 'legal', en: 'Police Protection / Legal Aid / FIR Request (Sec. 12)', ta: 'காவல் பாதுகாப்பு / சட்ட உதவி / FIR கோரிக்கை (பிரிவு 12)' },
   { id: 'other', en: 'Other Grievance / Feedback', ta: 'பிற புகார் / கருத்து' }
 ];
-
-function getPoliceUnitForDistrict(districtId: string, nameEn: string): string {
-  const map: Record<string, string> = {
-    chennai: 'CHENNAI CITY',
-    kancheepuram: 'Kancheepuram',
-    kanniyakumari: 'KANYAKUMARI',
-    nilgiris: 'NILGIRIS',
-    ramanathapuram: 'Ramanathapuram',
-    sivaganga: 'SIVAGANGAI',
-    tiruchirappalli: 'TRICHY',
-    tirupathur: 'THIRUPATHUR'
-  };
-  return map[districtId] || nameEn.toUpperCase();
-}
 
 export default function GrievancePage() {
   const { prefs, announce } = useA11y();
@@ -117,6 +97,7 @@ export default function GrievancePage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [previewOpen, setPreviewOpen] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
 
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -144,17 +125,12 @@ export default function GrievancePage() {
     const loadStationsAndOfficers = async () => {
       setStationsLoading(true);
       try {
-        const primaryUnit = getPoliceUnitForDistrict(selectedDistrict.id, selectedDistrict.nameEn);
-        const unitsToQuery = [primaryUnit];
-        if (selectedDistrict.id === 'chennai') unitsToQuery.push('AVADI CITY', 'TAMBARAM CITY');
-        if (['coimbatore', 'madurai', 'salem', 'tirunelveli', 'tiruppur', 'tiruchirappalli'].includes(selectedDistrict.id)) {
-          unitsToQuery.push(`${primaryUnit} CITY`);
-        }
+        const unitsToQuery = getPoliceUnitsForDistrict(selectedDistrict.id, selectedDistrict.nameEn);
 
         const [stationResponses, officerResponses] = await Promise.all([
           Promise.all(
             unitsToQuery.map((u) =>
-              fetch(`/api/police?tab=stations&unit=${encodeURIComponent(u)}&limit=100`, { cache: 'no-store' })
+              fetch(`/api/police?tab=stations&unit=${encodeURIComponent(u)}&limit=250`, { cache: 'no-store' })
                 .then((r) => (r.ok ? r.json() : null))
                 .catch(() => null)
             )
@@ -177,7 +153,7 @@ export default function GrievancePage() {
         }
         setStations(mergedStations);
 
-        // Deduplicate & keep SP/COP and DSP/ACP officers
+        // Deduplicate & keep district SP / COP officers only
         const seenEmail = new Set<string>();
         const mergedOfficers: SeniorOfficerOption[] = [];
         for (const r of officerResponses) {
@@ -185,9 +161,7 @@ export default function GrievancePage() {
           for (const o of r.rows) {
             const em = String(o.email || '').trim().toLowerCase();
             if (!em || !em.includes('@') || seenEmail.has(em)) continue;
-            const rankStr = String(o.rank || '');
-            const isSp = /SUPERINTENDENT OF POLICE\s*[-–\uFFFD]?\s*SP\b|COMMISSIONER OF POLICE\s*[-–]?\s*COP\b/i.test(rankStr) && !/ADDITIONAL|DEPUTY|ASSISTANT/i.test(rankStr);
-            if (!isSp) continue;
+            if (!isDistrictSpOrCopRank(o.rank)) continue;
             seenEmail.add(em);
             mergedOfficers.push({
               unitName: o.unitName,
@@ -200,10 +174,9 @@ export default function GrievancePage() {
             });
           }
         }
-        // Sort SP/COP first, then DSP/ACP
-        mergedOfficers.sort((a, b) => (a.group === b.group ? a.unitName.localeCompare(b.unitName) : a.group === 'sp' ? -1 : 1));
+        mergedOfficers.sort((a, b) => a.unitName.localeCompare(b.unitName));
         setSeniorOfficers(mergedOfficers);
-        // Auto-select ALL SP/COP and DSP/ACP CC emails by default
+        // Auto-select all district SP / COP emails by default
         setSelectedCcEmails(mergedOfficers.map((o) => o.email));
       } finally {
         if (!cancelled) setStationsLoading(false);
@@ -215,38 +188,49 @@ export default function GrievancePage() {
     };
   }, [selectedDistrict]);
 
-  const toRecipientEmails = useMemo(() => {
-    const list: string[] = [];
-    if (selectedDistrict?.collectorEmail) list.push(selectedDistrict.collectorEmail);
-    if (selectedDistrict?.email) list.push(selectedDistrict.email);
-    if (selectedDistrict?.additionalOffices) {
-      for (const extra of selectedDistrict.additionalOffices) {
-        if (extra.email) list.push(extra.email);
-      }
-    }
-    if (selectedStation?.email && selectedStation.email.includes('@')) list.push(selectedStation.email);
-    return Array.from(new Set(list));
-  }, [selectedDistrict, selectedStation]);
+  const isPriorityTrigger = isPriorityComplaintCategory(complaintType);
 
-  const ccRecipientEmails = useMemo(
+  const routing = useMemo(
     () =>
-      Array.from(
-        new Set([...selectedStateCcEmails, ...selectedCcEmails].filter((em) => em.includes('@')))
-      ),
-    [selectedStateCcEmails, selectedCcEmails]
+      resolveAuthorityEmails({
+        district: selectedDistrict,
+        stationEmail: selectedStation?.email || null,
+        stationUnitName: selectedStation?.unitName || null,
+        spOfficers: seniorOfficers,
+        complaintType,
+        selectedOptionalSpEmails: selectedCcEmails,
+        selectedStateCcEmails
+      }),
+    [selectedDistrict, selectedStation, seniorOfficers, complaintType, selectedCcEmails, selectedStateCcEmails]
   );
+
+  const toRecipientEmails = routing.toRecipients;
+  const ccRecipientEmails = routing.ccRecipients;
+
+  const handleComplaintTypeChange = (nextType: string) => {
+    setComplaintType(nextType);
+    if (isPriorityComplaintCategory(nextType)) {
+      setSelectedCcEmails(seniorOfficers.map((o) => o.email));
+      announce(
+        isTa
+          ? 'முன்னுரிமை புகார் தூண்டப்பட்டது: 4 அதிகாரிகளுக்கும் (காவல் நிலையம், மாவட்ட ஆட்சியர், DDAWO, மாவட்ட SP / COP) நேரடி மின்னஞ்சல் (TO) தானாக அமைக்கப்பட்டது.'
+          : 'Priority trigger activated: All 4 district authorities (Police Station, District Collector, DDAWO, and SP / COP) are now automatically mapped as primary TO recipients.'
+      );
+    }
+  };
 
   const toggleStateCcEmail = (em: string) => {
     setSelectedStateCcEmails((prev) => (prev.includes(em) ? prev.filter((x) => x !== em) : [...prev, em]));
   };
 
   const toggleCcEmail = (em: string) => {
+    if (isPriorityTrigger) return; // Locked ON during Sec. 7/92 or Sec. 12 priority complaints
     setSelectedCcEmails((prev) => (prev.includes(em) ? prev.filter((x) => x !== em) : [...prev, em]));
   };
 
   const spOfficers = useMemo(() => seniorOfficers.filter((o) => o.group === 'sp'), [seniorOfficers]);
 
-  const totalCcOptionsCount = STATE_COMMISSIONERATE_CC.length + seniorOfficers.length;
+  const totalCcOptionsCount = STATE_COMMISSIONERATE_CC.length + (isPriorityTrigger ? 0 : seniorOfficers.length);
 
   const buildComplaintText = (refId?: string | null) => {
     const cat = COMPLAINT_CATEGORIES.find((c) => c.id === complaintType);
@@ -254,8 +238,9 @@ export default function GrievancePage() {
     const lines = [
       `=== ${isTa ? 'மாற்றுத்திறனாளிகள் பாதுகாப்பு புகார்' : 'PwD PROTECTION COMPLAINT'} ===`,
       refId ? `Reference ID: ${refId}` : 'Status: Draft Preview',
-      `To (Official Emails): ${toRecipientEmails.join(', ') || 'Select District & Police Station'}`,
-      `CC (State Commissionerate / SP / COP): ${ccRecipientEmails.join(', ') || 'None selected'}`,
+      `Dispatch Mode: ${isPriorityTrigger ? 'PRIORITY 4-AUTHORITY DISPATCH (RPwD Sec. 7 & 92 / Sec. 12)' : 'Standard Official Routing'}`,
+      `To (${isPriorityTrigger ? 'All 4 Authorities — Police Station, Collector, DDAWO, SP/COP' : 'Official Emails'}): ${toRecipientEmails.join(', ') || 'Select District & Police Station'}`,
+      `CC (${isPriorityTrigger ? 'State Commissionerate' : 'State Commissionerate / SP / COP'}): ${ccRecipientEmails.join(', ') || 'None selected'}`,
       '',
       `1. District: ${selectedDistrict ? `${selectedDistrict.nameEn} (${selectedDistrict.nameTa})` : '—'}`,
       `2. Police Station: ${selectedStation ? `${selectedStation.station} (${selectedStation.unitName}) ${selectedStation.email ? `| ${selectedStation.email}` : ''}` : '—'}`,
@@ -324,14 +309,43 @@ export default function GrievancePage() {
     return true;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
-    const code = districtId.slice(0, 3).toUpperCase();
-    const rand = Math.floor(100000 + Math.random() * 900000);
-    const ref = `TN-PWD-${code}-${rand}`;
+    setSubmitting(true);
+    let ref = `TN-PWD-${districtId.slice(0, 3).toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`;
+    try {
+      const resp = await fetch('/api/complaint-dispatch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          districtId,
+          stationUnitName: selectedStation?.unitName || '',
+          stationName: selectedStation?.station || '',
+          complaintType,
+          selectedOptionalSpEmails: selectedCcEmails,
+          selectedStateCcEmails
+        })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data?.referenceId) ref = data.referenceId;
+      }
+    } catch {
+      // Fallback to client-generated reference ID if API call is unreachable
+    } finally {
+      setSubmitting(false);
+    }
     setSubmittedRef(ref);
-    announce(isTa ? `புகார் தயாரிக்கப்பட்டது. குறிப்பு எண்: ${ref}` : `Complaint prepared. Reference ID: ${ref}`);
+    announce(
+      isPriorityTrigger
+        ? isTa
+          ? `முன்னுரிமை புகார் 4 அதிகாரிகளுக்கும் தயாரிக்கப்பட்டது. குறிப்பு எண்: ${ref}`
+          : `Priority complaint prepared for all 4 district authorities. Reference ID: ${ref}`
+        : isTa
+          ? `புகார் தயாரிக்கப்பட்டது. குறிப்பு எண்: ${ref}`
+          : `Complaint prepared. Reference ID: ${ref}`
+    );
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -388,18 +402,60 @@ export default function GrievancePage() {
         <div className="complaint-form-body">
           {submittedRef ? (
             <div className="callout callout--success" role="status" aria-live="polite">
-              <h2>{isTa ? 'புகார் சமர்ப்பிப்புக்குத் தயாரானது!' : 'Complaint Ready to Send!'}</h2>
+              <h2>
+                {isPriorityTrigger
+                  ? isTa
+                    ? 'முன்னுரிமை புகார் 4 அதிகாரிகளுக்கும் அனுப்பத் தயாரானது!'
+                    : 'Priority Complaint Ready for All 4 District Authorities!'
+                  : isTa
+                    ? 'புகார் சமர்ப்பிப்புக்குத் தயாரானது!'
+                    : 'Complaint Ready to Send!'}
+              </h2>
               <p>
                 <strong>{isTa ? 'குறிப்பு எண்:' : 'Reference ID:'}</strong>{' '}
                 <code lang="en" style={{ fontSize: '1.1rem', fontWeight: 700 }}>{submittedRef}</code>
               </p>
+              {isPriorityTrigger && (
+                <p style={{ fontWeight: 700 }}>
+                  {isTa
+                    ? 'தூண்டுதல் வகை: RPwD பிரிவு 7 & 92 / பிரிவு 12 — கீழ்க்கண்ட 4 அதிகாரிகளுக்கும் நேரடிப் பெறுநராக (TO) மின்னஞ்சல் இணைக்கப்பட்டுள்ளது:'
+                    : 'Priority Dispatch Trigger Active (RPwD Sec. 7 & 92 / Sec. 12) — All 4 authorities mapped as direct TO recipients:'}
+                </p>
+              )}
+              <ol style={{ margin: '0.4rem 0 0.75rem', paddingLeft: '1.3rem', fontSize: '0.94rem', display: 'grid', gap: '0.2rem' }}>
+                <li>
+                  <strong>{isTa ? 'காவல் நிலையம்:' : 'Police Station:'}</strong>{' '}
+                  {routing.policeStationEmails.length > 0 ? <span lang="en">{routing.policeStationEmails.join(', ')}</span> : (isTa ? 'மின்னஞ்சல் இல்லை' : 'Not listed')}
+                </li>
+                <li>
+                  <strong>{isTa ? 'மாவட்ட ஆட்சியர்:' : 'District Collector:'}</strong>{' '}
+                  {routing.collectorEmail ? <span lang="en">{routing.collectorEmail}</span> : '—'}
+                </li>
+                <li>
+                  <strong>{isTa ? 'மாவட்ட நல அலுவலர் (DDAWO):' : 'District Differently Abled Welfare Officer (DDAWO):'}</strong>{' '}
+                  {routing.ddawoEmails.length > 0 ? <span lang="en">{routing.ddawoEmails.join(', ')}</span> : '—'}
+                </li>
+                <li>
+                  <strong>{isTa ? 'மாவட்ட காவல் கண்காணிப்பாளர் (SP / COP):' : 'Superintendent of Police (SP / COP):'}</strong>{' '}
+                  {routing.spEmails.length > 0 ? <span lang="en">{routing.spEmails.join(', ')}</span> : '—'}{' '}
+                  <em>({isPriorityTrigger ? (isTa ? 'நேரடி TO' : 'Direct TO') : (isTa ? 'CC' : 'CC')})</em>
+                </li>
+              </ol>
               <p>
-                <strong>{isTa ? 'பெறுநர் (TO):' : 'TO (Official Recipients):'}</strong>{' '}
+                <strong>{isTa ? 'பெறுநர் (TO):' : 'TO (Primary Recipients):'}</strong>{' '}
                 <span lang="en">{toRecipientEmails.join(', ')}</span>
               </p>
               {ccRecipientEmails.length > 0 && (
                 <p>
-                  <strong>{isTa ? 'நகல் (CC — மாநில ஆணையரகம் / SP / COP):' : 'CC (State Commissionerate / SP / COP):'}</strong>{' '}
+                  <strong>
+                    {isPriorityTrigger
+                      ? isTa
+                        ? 'நகல் (CC — மாநில ஆணையரகம்):'
+                        : 'CC (State Commissionerate):'
+                      : isTa
+                        ? 'நகல் (CC — மாநில ஆணையரகம் / SP / COP):'
+                        : 'CC (State Commissionerate / SP / COP):'}
+                  </strong>{' '}
                   <span lang="en">{ccRecipientEmails.join(', ')}</span>
                 </p>
               )}
@@ -494,44 +550,86 @@ export default function GrievancePage() {
                   </div>
                 </div>
 
-                <div className="callout callout--success" style={{ marginTop: '1rem', marginBottom: 0 }}>
-                  {selectedDistrict && (
-                    <p style={{ margin: 0, fontSize: '0.93rem' }}>
-                      <strong>{isTa ? 'அதிகாரப்பூர்வ மின்னஞ்சல் பெறுநர்கள் (TO):' : 'Verified Official Recipients (TO):'}</strong><br />
-                      • <strong>{isTa ? 'மாவட்ட ஆட்சியர்:' : 'District Collector:'}</strong>{' '}
-                      <a href={`mailto:${selectedDistrict.collectorEmail}`} lang="en">{selectedDistrict.collectorEmail}</a><br />
-                      {selectedDistrict.email && (
-                        <>
-                          • <strong>{isTa ? 'மாவட்ட நல அலுவலர் (DDAWO):' : 'DDAWO Officer:'}</strong>{' '}
-                          <a href={`mailto:${selectedDistrict.email}`} lang="en">{selectedDistrict.email}</a><br />
-                        </>
-                      )}
-                      {(selectedDistrict.additionalOffices || []).map((ext) => (
-                        <React.Fragment key={ext.labelEn}>
-                          • <strong>{isTa ? ext.labelTa : ext.labelEn}:</strong>{' '}
-                          <a href={`mailto:${ext.email}`} lang="en">{ext.email}</a><br />
-                        </React.Fragment>
-                      ))}
-                      {selectedStation && (
-                        <>
-                          • <strong>{isTa ? 'காவல் நிலையம்:' : 'Police Station:'}</strong>{' '}
-                          {selectedStation.station}{' '}
-                          {selectedStation.email ? (
-                            <a href={`mailto:${selectedStation.email}`} lang="en">({selectedStation.email})</a>
-                          ) : (
-                            <span className="field-hint">({isTa ? 'மின்னஞ்சல் பட்டியலில் இல்லை' : 'No email listed'})</span>
-                          )}
-                        </>
-                      )}
+                <div className={isPriorityTrigger ? 'callout callout--warning' : 'callout callout--success'} style={{ marginTop: '1rem', marginBottom: 0 }}>
+                  {isPriorityTrigger && (
+                    <p style={{ margin: '0 0 0.65rem', fontWeight: 700, fontSize: '0.94rem' }}>
+                      {isTa
+                        ? 'முன்னுரிமை புகார் தூண்டுதல் (RPwD பிரிவு 7 & 92 / பிரிவு 12): தேர்ந்தெடுக்கப்பட்ட மாவட்டத்தின் கீழ்க்காணும் 4 அதிகாரிகளுக்கும் ஒரே நேரத்தில் நேரடி மின்னஞ்சல் (TO) தானாக இணைக்கப்பட்டுள்ளது.'
+                        : 'Priority Dispatch Trigger Active (RPwD Sec. 7 & 92 / Sec. 12): All 4 authorities below are automatically mapped as direct TO recipients for the selected district.'}
                     </p>
                   )}
 
-                  <div style={selectedDistrict ? { marginTop: '0.85rem', paddingTop: '0.75rem', borderTop: '1px solid var(--success)' } : {}}>
+                  {selectedDistrict && (
+                    <div style={{ fontSize: '0.93rem' }}>
+                      <strong>
+                        {isPriorityTrigger
+                          ? isTa
+                            ? 'நேரடி மின்னஞ்சல் பெறுநர்கள் — 4 அதிகாரிகள் (TO):'
+                            : 'Auto-Mapped 4 Official Authorities (Direct TO):'
+                          : isTa
+                            ? 'அதிகாரப்பூர்வ மின்னஞ்சல் பெறுநர்கள் (TO) & SP/COP:'
+                            : 'Verified 4-Authority District Mapping:'}
+                      </strong>
+                      <ol style={{ margin: '0.35rem 0 0', paddingLeft: '1.35rem', display: 'grid', gap: '0.25rem' }}>
+                        <li>
+                          <strong>{isTa ? 'காவல் நிலையம் (உள்ளூர் காவல்):' : 'Police Station (Local Police):'}</strong>{' '}
+                          {selectedStation ? (
+                            <>
+                              {selectedStation.station}{' '}
+                              {selectedStation.email ? (
+                                <a href={`mailto:${selectedStation.email}`} lang="en">({selectedStation.email})</a>
+                              ) : (
+                                <span className="field-hint">({isTa ? 'மின்னஞ்சல் பட்டியலில் இல்லை' : 'No email listed'})</span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="field-hint">{isTa ? 'கீழே/மேலே காவல் நிலையத்தைத் தேர்வு செய்க' : 'Select a police station above'}</span>
+                          )}
+                        </li>
+                        <li>
+                          <strong>{isTa ? 'மாவட்ட ஆட்சியர்:' : 'District Collector:'}</strong>{' '}
+                          <a href={`mailto:${selectedDistrict.collectorEmail}`} lang="en">{selectedDistrict.collectorEmail}</a>
+                        </li>
+                        <li>
+                          <strong>{isTa ? 'மாவட்ட மாற்றுத்திறனாளிகள் நல அலுவலர் (DDAWO):' : 'District Differently Abled Welfare Officer (DDAWO):'}</strong>{' '}
+                          {selectedDistrict.email && (
+                            <a href={`mailto:${selectedDistrict.email}`} lang="en">{selectedDistrict.email}</a>
+                          )}
+                          {(selectedDistrict.additionalOffices || []).map((ext) => (
+                            <React.Fragment key={ext.labelEn}>
+                              {', '}
+                              <span>{isTa ? ext.labelTa : ext.labelEn}: </span>
+                              <a href={`mailto:${ext.email}`} lang="en">{ext.email}</a>
+                            </React.Fragment>
+                          ))}
+                        </li>
+                        <li>
+                          <strong>{isTa ? 'மாவட்ட காவல் கண்காணிப்பாளர் (SP / COP):' : 'Superintendent of Police (SP / COP):'}</strong>{' '}
+                          {routing.spEmails.length > 0 ? (
+                            <>
+                              <span lang="en">{routing.spEmails.join(', ')}</span>{' '}
+                              <strong style={{ fontSize: '0.82rem' }}>
+                                [{isPriorityTrigger ? (isTa ? 'நேரடி TO — தானாக இணைப்பு' : 'Auto-included in TO') : (isTa ? 'CC' : 'CC')}]
+                              </strong>
+                            </>
+                          ) : (
+                            <span className="field-hint">{isTa ? 'ஏற்றப்படுகிறது…' : 'Loading…'}</span>
+                          )}
+                        </li>
+                      </ol>
+                    </div>
+                  )}
+
+                  <div style={selectedDistrict ? { marginTop: '0.85rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border)' } : {}}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
                       <strong>
-                        {isTa
-                          ? `நகல் பெறுநர்கள் (CC — மாநில ஆணையரகம் / SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
-                          : `CC Copies (State Commissionerate / SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`}
+                        {isPriorityTrigger
+                          ? isTa
+                            ? `நகல் பெறுநர்கள் (CC — மாநில ஆணையரகம்: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
+                            : `CC Copies (State Commissionerate: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
+                          : isTa
+                            ? `நகல் பெறுநர்கள் (CC — மாநில ஆணையரகம் / SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
+                            : `CC Copies (State Commissionerate / SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`}
                       </strong>
                       <div style={{ display: 'flex', gap: '0.4rem' }}>
                         <button
@@ -551,7 +649,7 @@ export default function GrievancePage() {
                           style={{ minHeight: '30px', padding: '0.1rem 0.55rem', fontSize: '0.8rem' }}
                           onClick={() => {
                             setSelectedStateCcEmails([]);
-                            setSelectedCcEmails([]);
+                            if (!isPriorityTrigger) setSelectedCcEmails([]);
                           }}
                         >
                           {isTa ? 'நீக்கு' : 'Clear'}
@@ -582,18 +680,30 @@ export default function GrievancePage() {
                     {spOfficers.length > 0 && (
                       <div>
                         <div style={{ fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.25rem' }}>
-                          {isTa ? 'SP / COP (மாவட்ட காவல் கண்காணிப்பாளர் / ஆணையர்):' : 'SP / COP (Superintendent / Commissioner of Police):'}
+                          {isPriorityTrigger
+                            ? isTa
+                              ? 'SP / COP (முன்னுரிமை புகார் — நேரடி TO பெறுநராகப் பூட்டப்பட்டுள்ளது):'
+                              : 'SP / COP (Priority Trigger — locked as direct TO recipient):'
+                            : isTa
+                              ? 'SP / COP (மாவட்ட காவல் கண்காணிப்பாளர் / ஆணையர்):'
+                              : 'SP / COP (Superintendent / Commissioner of Police):'}
                         </div>
                         <div style={{ display: 'grid', gap: '0.25rem' }}>
                           {spOfficers.map((o) => (
                             <label key={o.email} className="switch-row" style={{ minHeight: '28px', fontSize: '0.88rem' }}>
                               <input
                                 type="checkbox"
-                                checked={selectedCcEmails.includes(o.email)}
+                                checked={isPriorityTrigger || selectedCcEmails.includes(o.email)}
+                                disabled={isPriorityTrigger}
                                 onChange={() => toggleCcEmail(o.email)}
                               />
                               <span>
                                 <strong>{o.unitName}</strong> — {o.officer} (<span lang="en">{o.email}</span>)
+                                {isPriorityTrigger && (
+                                  <span style={{ marginLeft: '0.4rem', fontWeight: 700, fontSize: '0.78rem' }}>
+                                    ({isTa ? 'TO — கட்டாயம்' : 'TO — Required'})
+                                  </span>
+                                )}
                               </span>
                             </label>
                           ))}
@@ -616,7 +726,7 @@ export default function GrievancePage() {
                       id="c-type"
                       className="form-control"
                       value={complaintType}
-                      onChange={(e) => setComplaintType(e.target.value)}
+                      onChange={(e) => handleComplaintTypeChange(e.target.value)}
                       aria-invalid={!!errors.complaintType}
                       required
                     >
@@ -625,6 +735,20 @@ export default function GrievancePage() {
                         <option key={c.id} value={c.id}>{isTa ? c.ta : c.en}</option>
                       ))}
                     </select>
+                    <p className="field-hint">
+                      {isTa
+                        ? 'RPwD பிரிவு 7 & 92 (வன்முறை/துன்புறுத்தல்) அல்லது பிரிவு 12 (காவல் பாதுகாப்பு/FIR) தேர்வு செய்தால், தேர்ந்தெடுக்கப்பட்ட மாவட்டத்தின் 4 அதிகாரிகளுக்கும் (காவல் நிலையம், ஆட்சியர், DDAWO, SP/COP) தானாக நேரடி மின்னஞ்சல் (TO) அனுப்பத் தயாரிக்கப்படும்.'
+                        : 'Selecting RPwD Sec. 7 & 92 (Violence/Harassment) or Sec. 12 (Police Protection/FIR) automatically triggers direct TO routing to all 4 district authorities: Police Station, Collector, DDAWO, and SP / COP.'}
+                    </p>
+                    {isPriorityTrigger && (
+                      <div className="callout callout--warning" role="status" style={{ marginTop: '0.5rem', marginBottom: 0, padding: '0.55rem 0.85rem', fontSize: '0.88rem' }}>
+                        <strong>
+                          {isTa
+                            ? '✓ தானியங்கி 4-அதிகாரி மின்னஞ்சல் தூண்டுதல் செயலில் உள்ளது (காவல் நிலையம் + மாவட்ட ஆட்சியர் + DDAWO + SP/COP).'
+                            : '✓ Auto-dispatch trigger active for all 4 authorities (Police Station + Collector + DDAWO + SP/COP).'}
+                        </strong>
+                      </div>
+                    )}
                     {errors.complaintType && <p className="field-error">{errors.complaintType}</p>}
                   </div>
 
@@ -890,8 +1014,14 @@ export default function GrievancePage() {
                 >
                   {isTa ? 'புகாரை முன்னோட்டம் காண்க (View Complaint)' : 'View Complaint Preview'}
                 </button>
-                <button type="submit" className="btn btn--submit-blue">
-                  {isTa ? 'புகாரைச் சமர்ப்பிக்க / Submit Complaint' : 'Submit Complaint'}
+                <button type="submit" className="btn btn--submit-blue" disabled={submitting}>
+                  {submitting
+                    ? isTa
+                      ? 'தயாரிக்கப்படுகிறது…'
+                      : 'Preparing Dispatch…'
+                    : isTa
+                      ? 'புகாரைச் சமர்ப்பிக்க / Submit Complaint'
+                      : 'Submit Complaint'}
                 </button>
               </div>
             </form>
