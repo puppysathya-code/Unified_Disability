@@ -5,8 +5,25 @@ import Link from 'next/link';
 import { useA11y } from '@/context/A11yContext';
 import { LEGAL_RECORDS, LegalCategory } from '@/data/legalLibrary';
 import { SNAPSHOT_2026_ORDERS } from '@/data/orders';
+import salemArchive from '@/data/salemLegalArchive.json';
 
-type LibraryTab = 'all' | LegalCategory | 'go';
+type LibraryTab = 'all' | 'archive' | LegalCategory | 'go';
+
+interface ArchiveItem {
+  sno: string;
+  title: string;
+  date: string | null;
+  pdfUrl: string | null;
+}
+
+interface ArchiveSection {
+  code: string;
+  titleEn: string;
+  titleTa: string;
+  items: ArchiveItem[];
+}
+
+const ARCHIVE_SECTIONS = (salemArchive as unknown as { sections: ArchiveSection[] }).sections;
 
 export default function LegalLibraryPage() {
   const { prefs, bi, announce } = useA11y();
@@ -14,6 +31,7 @@ export default function LegalLibraryPage() {
 
   const [tab, setTab] = useState<LibraryTab>('all');
   const [query, setQuery] = useState('');
+  const [openArchiveCode, setOpenArchiveCode] = useState<string>('A');
 
   // Bilingual RTI Template Generator state
   const [rtiDept, setRtiDept] = useState('District Differently Abled Welfare Officer (DDAWO)');
@@ -23,13 +41,26 @@ export default function LegalLibraryPage() {
 
   const filteredLegal = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (tab === 'go') return [];
+    if (tab === 'go' || tab === 'archive') return [];
     return LEGAL_RECORDS.filter((r) => {
       if (tab !== 'all' && r.category !== tab) return false;
       if (!q) return true;
       return `${r.titleEn} ${r.titleTa} ${r.citation} ${r.summaryEn} ${r.summaryTa}`.toLowerCase().includes(q);
     });
   }, [tab, query]);
+
+  const filteredArchiveSections = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ARCHIVE_SECTIONS.map((sec) => ({
+      ...sec,
+      items: !q
+        ? sec.items
+        : sec.items.filter(
+            (item) =>
+              `${item.title} ${item.date || ''} ${sec.titleEn} ${sec.titleTa}`.toLowerCase().includes(q)
+          )
+    })).filter((sec) => !q || sec.items.length > 0);
+  }, [query]);
 
   const filteredGos = useMemo(() => {
     if (tab !== 'all' && tab !== 'go') return [];
@@ -62,6 +93,7 @@ export default function LegalLibraryPage() {
 
   const tabs: { id: LibraryTab; en: string; ta: string }[] = [
     { id: 'all', en: 'All Resources', ta: 'அனைத்து ஆவணங்களும்' },
+    { id: 'archive', en: `A–L Archive (${salemArchive.totalItems})`, ta: `A–L தொகுப்பு (${salemArchive.totalItems})` },
     { id: 'act', en: 'Acts & Rules (5)', ta: 'சட்டங்கள் & விதிகள் (5)' },
     { id: 'go', en: '2026 G.O.s (17)', ta: '2026 அரசாணைகள் (17)' },
     { id: 'rti', en: 'RTI Resources', ta: 'RTI வளங்கள்' },
@@ -112,6 +144,148 @@ export default function LegalLibraryPage() {
             placeholder={isTa ? 'எ.கா. RPwD, Scribe, G.O. 18, RTI...' : 'e.g. RPwD, Scribe, G.O. 18, RTI...'}
           />
         </div>
+
+        {(tab === 'all' || tab === 'archive') && (
+          <section aria-labelledby="salem-archive-heading" style={{ marginBottom: '2.25rem' }}>
+            <div className="section-header">
+              <div>
+                <h2 id="salem-archive-heading">
+                  {isTa
+                    ? 'சட்டங்கள், விதிகள், வழிகாட்டுதல்கள் & அரசாணைகள் (A–L தொகுப்பு)'
+                    : 'Acts, Rules, Guidelines and Government Orders (A–L Index)'}
+                </h2>
+                <p>
+                  {isTa
+                    ? `சேலம் மாவட்ட அதிகாரப்பூர்வத் தளத்திலிருந்து (salem.nic.in) தொகுக்கப்பட்ட 12 பிரிவுகள், ${salemArchive.totalItems} ஆவணங்கள் (${salemArchive.totalWithPdf} PDF இணைப்புகள்).`
+                    : `Official A–L categorized index sourced from salem.nic.in — 12 categories, ${salemArchive.totalItems} documents (${salemArchive.totalWithPdf} official PDF links).`}
+                </p>
+              </div>
+              <a
+                href={salemArchive.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn--secondary btn--sm"
+              >
+                {isTa ? 'மூலத் தளம் (salem.nic.in) ↗' : 'Source: salem.nic.in ↗'}
+              </a>
+            </div>
+
+            {/* Clean A–L Index Table matching official layout */}
+            <div className="card" style={{ padding: 0, overflow: 'hidden', marginBottom: '1.25rem' }}>
+              <div style={{ background: 'var(--primary)', color: '#FFFFFF', padding: '0.85rem 1.15rem', fontWeight: 700, fontSize: '1.05rem' }}>
+                {isTa ? 'நலத்திட்ட சட்டங்கள், விதிகள், வழிகாட்டுதல்கள் & அரசாணைகள் பட்டியல்' : 'List of Welfare Act, Rules, Guidelines & GOs'}
+              </div>
+              <div className="table-wrap" style={{ overflowX: 'auto' }}>
+                <table className="data-table" style={{ margin: 0 }}>
+                  <thead>
+                    <tr>
+                      <th scope="col" style={{ width: 80 }}>Sno.</th>
+                      <th scope="col">Type of Welfare Act, Rules, Guidelines &amp; GOs</th>
+                      <th scope="col" style={{ width: 120, textAlign: 'right' }}>{isTa ? 'ஆவணங்கள்' : 'Docs'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredArchiveSections.map((sec) => {
+                      const isOpen = openArchiveCode === sec.code || !!query.trim();
+                      return (
+                        <tr key={sec.code}>
+                          <td><strong>{sec.code}.</strong></td>
+                          <td>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenArchiveCode(sec.code);
+                                const el = document.getElementById(`archive-sec-${sec.code}`);
+                                el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }}
+                              style={{
+                                background: 'none',
+                                border: 0,
+                                padding: 0,
+                                color: 'var(--primary)',
+                                textDecoration: 'underline',
+                                fontWeight: isOpen ? 700 : 600,
+                                fontSize: '0.96rem',
+                                cursor: 'pointer',
+                                textAlign: 'left'
+                              }}
+                            >
+                              {isTa ? `${sec.titleEn} — ${sec.titleTa}` : sec.titleEn}
+                            </button>
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <span className="badge">{sec.items.length}</span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Expandable / Jump-target PDF lists for A–L */}
+            <div style={{ display: 'grid', gap: '0.9rem' }}>
+              {filteredArchiveSections.map((sec) => {
+                const isOpen = openArchiveCode === sec.code || !!query.trim();
+                return (
+                  <details
+                    key={sec.code}
+                    id={`archive-sec-${sec.code}`}
+                    className="card"
+                    open={isOpen}
+                    onToggle={(e) => {
+                      if ((e.currentTarget as HTMLDetailsElement).open) setOpenArchiveCode(sec.code);
+                    }}
+                    style={{ padding: '0.9rem 1.15rem' }}
+                  >
+                    <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '1.02rem', color: 'var(--primary)' }}>
+                      {sec.code}) {sec.titleEn}{' '}
+                      {isTa && <span style={{ fontWeight: 500, color: 'var(--text)' }}>— {sec.titleTa}</span>}{' '}
+                      <span className="badge" style={{ marginLeft: '0.4rem' }}>{sec.items.length}</span>
+                    </summary>
+                    <div className="table-wrap" style={{ overflowX: 'auto', marginTop: '0.75rem' }}>
+                      <table className="data-table">
+                        <thead>
+                          <tr>
+                            <th scope="col" style={{ width: 64 }}>Sl.</th>
+                            <th scope="col">{isTa ? 'சட்டம் / விதி / அரசாணை விவரம்' : 'Document Details'}</th>
+                            <th scope="col" style={{ width: 120 }}>{isTa ? 'தேதி' : 'Date'}</th>
+                            <th scope="col" style={{ width: 130 }}>{isTa ? 'ஆவணம்' : 'PDF'}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sec.items.map((doc, idx) => (
+                            <tr key={`${sec.code}-${idx}`}>
+                              <td>{doc.sno}</td>
+                              <td>{doc.title}</td>
+                              <td lang="en">{doc.date || '—'}</td>
+                              <td>
+                                {doc.pdfUrl ? (
+                                  <a
+                                    href={doc.pdfUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="btn btn--primary btn--sm"
+                                    style={{ minHeight: 30, fontSize: '0.78rem' }}
+                                  >
+                                    {isTa ? 'PDF திற ↗' : 'PDF ↗'}
+                                  </a>
+                                ) : (
+                                  <span className="field-hint">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {filteredLegal.length > 0 && (
           <section aria-label={isTa ? 'சட்டங்கள், RTI & தீர்ப்புகள்' : 'Statutes, RTI and Judgments'} style={{ marginBottom: '2rem' }}>

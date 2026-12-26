@@ -1,0 +1,454 @@
+{
+  "sourceUrl": "https://salem.nic.in/acts-rules-guidelines-and-government-orders/",
+  "departmentPageUrl": "https://salem.nic.in/departments/welfare-of-differently-abled-persons/",
+  "fetchedAt": "2026-12-27",
+  "totalSections": 12,
+  "totalItems": 60,
+  "totalWithPdf": 58,
+  "sections": [
+    {
+      "code": "A",
+      "titleEn": "ACT",
+      "titleTa": "சட்டங்கள் (ACT)",
+      "items": [
+        {
+          "sno": "1",
+          "title": "The Rights of Persons With Disabilities Act, 2016 Government of India Gazette No 49 MINISTRY OF SOCIAL JUSTICE AND EMPOWERMENT [Department of Empowerment of Persons with Disabilities (Divyangjan)] Dated 27.12.2016",
+          "date": "27.12.2016",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/11/2019113064.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Rehabilitation Council of India Act 1992 Government of India Gazette No 56 Ministry of Law, Justice and company Affairs(Legislative department) Dated 02.09.1992",
+          "date": "02.09.1992",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/11/2019113077.pdf"
+        },
+        {
+          "sno": "3",
+          "title": "The National Trust Act 1999 Government of India Gazette No 44 Ministry of Law, Justice and company Affairs (Legislative department) Dated 30.12.1999",
+          "date": "30.12.1999",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/11/2019113045.pdf"
+        }
+      ]
+    },
+    {
+      "code": "B",
+      "titleEn": "Rules",
+      "titleTa": "விதிகள் (Rules)",
+      "items": [
+        {
+          "sno": "1",
+          "title": "Rights of Persons with Disabilities Rules, 2017 (Government Of India) Government of India Gazette No 49 MINISTRY OF SOCIAL JUSTICE AND EMPOWERMENT [Department of Empowerment of Persons with Disabilities (Divyangjan)] Dated 15.06.2017",
+          "date": "15.06.2017",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/11/2019113032.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Tamil Nadu rights of persons with Disabilities rules, 2018. (2) TAMIL NADU GOVERNMENT GAZETTE No. 60 Dated 13.02.2018 WELFARE OF DIFFERENTLY ABLED PERSONS DEPARTMENT",
+          "date": "13.02.2018",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/11/2019113082.pdf"
+        },
+        {
+          "sno": "3",
+          "title": "Tamil Nadu Registration of Psychiatric Rehabilitation Center of Mental Ill Person Rules 2002 (3) TAMIL NADU GOVERNMENT GAZETTE No. 608 Dated 23.10.2002 Social Welfare and Nutritious Department",
+          "date": "23.10.2002",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/11/2019113092.pdf"
+        },
+        {
+          "sno": "4",
+          "title": "The National Trust Rules 2000 Government of India Gazette Notification Dated 26.07.2000 MINISTRY OF SOCIAL JUSTICE AND EMPOWERMENT",
+          "date": "26.07.2000",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/11/2019113028.pdf"
+        },
+        {
+          "sno": "5",
+          "title": "The National Trust Regulation 2001 Government of India Gazette Notification Dated 03.08.2001 MINISTRY OF SOCIAL JUSTICE AND EMPOWERMENT",
+          "date": "03.08.2001",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120284.pdf"
+        }
+      ]
+    },
+    {
+      "code": "C",
+      "titleEn": "Disability Assessment",
+      "titleTa": "மாற்றுத்திறன் மதிப்பீடு",
+      "items": [
+        {
+          "sno": "1",
+          "title": "Evaluation and certification of 21 Identified Disabilities 2018 Government of India Gazette No 61 MINISTRY OF SOCIAL JUSTICE AND EMPOWERMENT [Department of Empowerment of Persons with Disabilities (Divyangjan)] Dated 5.01.2018",
+          "date": null,
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120219.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Guidelines for Evaluation and Assessment of Autism and Procedure for Certification Government of India Gazette MINISTRY OF SOCIAL JUSTICE AND EMPOWERMENT [Department of Empowerment of Persons with Disabilities (Divyangjan)] Dated 25.04.2016",
+          "date": "25.04.2016",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120256.pdf"
+        },
+        {
+          "sno": "3",
+          "title": "Rights of Persons with Disabilities (Amendment) Rules, 2019. Assessment of High Support Need Government of India Gazette No 1 84 MINISTRY OF SOCIAL JUSTICE AND EMPOWERMENT [Department of Empowerment of Persons with Disabilities (Divyangjan)] Dated 11.03.2019",
+          "date": "11.03.2019",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120276.pdf"
+        },
+        {
+          "sno": "4",
+          "title": "Authority to issue Disability Certificate on Specific Disability issued In the Court of State Commissioner for the Persons with Disabilities Tamil Nadu File No 11101/ST-3/2019 Dated 14.02.2020",
+          "date": "14.02.2020",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020070920-1.pdf"
+        }
+      ]
+    },
+    {
+      "code": "D",
+      "titleEn": "Education",
+      "titleTa": "கல்வி (Education)",
+      "items": [
+        {
+          "sno": "1",
+          "title": "Guidelines for conducting written examination for Persons with Bench Mark Disabilities Government of India Ministry of Social Justice & Empowerment Department of Em powerment of of Persons with Disabilities (Divyangjan) F. No. 34-02/2015-DO-HI Dated: 29.08.2018",
+          "date": "29.08.2018",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120259.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Exempt from payment of special fees for Differently Abled student students in Government and Government Aided Colleges G.O. Ms. No 30 Welfare of the Differently Abled Persons Department. Dated 28.06.2010",
+          "date": "28.06.2010",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120231.pdf"
+        },
+        {
+          "sno": "3",
+          "title": "Full dissemination from the payment of education fees to Differently Abled Persons in State Government and State-Aid higher Education Institutions . G.O. Ms. No 135 Social Welfare and Nutritious Department . Dated 20.09.2008",
+          "date": "20.09.2008",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120257.pdf"
+        }
+      ]
+    },
+    {
+      "code": "E",
+      "titleEn": "Employment / Self Employment",
+      "titleTa": "வேலைவாய்ப்பு / சுயதொழில்",
+      "items": [
+        {
+          "sno": "1",
+          "title": "Guidelines for conducting written examination for Differntly Abled Persons Government of India Ministry of Social Justice & Empowerment Department of Em powerment of of Persons with Disabilities (Divyangjan) F. No. 34-02/2015-DO-HI Dated: 29.08.2018",
+          "date": "29.08.2018",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120289.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Reservation for the Persons with Benchmark Disabilities Government of India GOVERNMENT OF INDIA MINISTRY OF PERSONNEL, PUBLIC GRIEVANCES & PENSIONS DEPARTMENT OF PERSONNEL & TRAINING North Block, New Delhi OFFICE MEMORANDUM No.36035/02/2017-Estt (Res) Dated 15.01.2018",
+          "date": "15.01.2018",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120215.pdf"
+        },
+        {
+          "sno": "3",
+          "title": "10 Years Age Concession in Employment to Differently abled Persons in Government and Public Sector G.O. Ms. No. 704 Public (Service A) Department Dated 15.04.1964",
+          "date": "15.04.1964",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120291.pdf"
+        },
+        {
+          "sno": "4",
+          "title": "Reservation of appointment for Differently Abled Persons in all the post in respect of ‘C’ and ‘D’ Categories in Employment in Government Establishment under Persons with Disability Act 2016 G.O. Ms. No 51 Welfare of the Differently Abled Persons Department. Dated 26.12.2017",
+          "date": "26.12.2017",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120242.pdf"
+        },
+        {
+          "sno": "5",
+          "title": "4 Percent Reservation for Differently Abled Persons in Government Establishment under Persons with Disability Act 2016 G.O. Ms. No 21 Welfare of the Differently Abled Persons Department. Dated 30.05.2017",
+          "date": "30.05.2017",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120235.pdf"
+        },
+        {
+          "sno": "6",
+          "title": "Reservation Roster for Persons with Bench Mark Disabilities in Government as per PWD Act 2016 An Act to amend the Tamil Nadu Government Servants (Conditions of Service) Act, 2016. ACT No. 30 OF 2017 Gazette No 247 Dated: 26.07.2017.",
+          "date": "26.07.2017",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120279.pdf"
+        },
+        {
+          "sno": "7",
+          "title": "Unregulated vacant posts are not completed by the next three years due to the availability of qualified person in government offices. G.O. Ms. No 76 Personnel Administrative Reforms (S) Department. Dated 19.06.2009",
+          "date": "19.06.2009",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120289-1.pdf"
+        },
+        {
+          "sno": "8",
+          "title": "Identification of Suitable posts for Differently abled persons Under Group A and B categories. G.O. Ms. No 20 Welfare of the Differently Abled Persons Department. Dated 20.06.2018",
+          "date": "20.06.2018",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120284-1.pdf"
+        },
+        {
+          "sno": "9",
+          "title": "Government Order on Allocate one of the Shops constructed in urban local bodies to the Differently Abled Persons G.O. Ms. No 100 Municipal Administration and Water Supply Department . Dated 16.02.2000",
+          "date": "16.02.2000",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120257-1.pdf"
+        }
+      ]
+    },
+    {
+      "code": "F",
+      "titleEn": "Aids and Appliances for Differently Abled persons",
+      "titleTa": "உதவி உபகரணங்கள் & கருவிகள்",
+      "items": [
+        {
+          "sno": "1",
+          "title": "25% increased Subsidy for persons with Disabilities in implementation of Amma two wheeler scheme. G.O. Ms. No 143 Rural Development and Panchayat Raj (CGS- 3) Department, Dated 27.09.2018",
+          "date": "27.09.2018",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120220.pdf"
+        }
+      ]
+    },
+    {
+      "code": "G",
+      "titleEn": "Travel concession to the differently abled persons",
+      "titleTa": "பயணச் சலுகை & இலவசப் பேருந்து",
+      "items": [
+        {
+          "sno": "1",
+          "title": "Three Fourth Concession given to differently Abled persons to travel in State Transport Corporations Buses as given in Railways G.O. Ms. No 153 Social Welfare and Nutritious Department . Dated 29.10.2008",
+          "date": "29.10.2008",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120217.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Exemption from payment of users fee in case of Mechanical vehicle specially designed and constructed for use of persons with disabilities Lr No NHAI/PIU-CTA/CIRCULAR/ COR/2016-2017/06/414 Dated: 15.06.2016 Letter from National Highways Authority of India",
+          "date": "15.06.2016",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120213.pdf"
+        }
+      ]
+    },
+    {
+      "code": "H",
+      "titleEn": "Health",
+      "titleTa": "மருத்துவம் & சுகாதாரம்",
+      "items": [
+        {
+          "sno": "1",
+          "title": "Chief Minister comprehensive health insurance scheme – Differently abled families G.O. Ms. No 341 Health and Family Welfare Department . Dated 14.12.2012",
+          "date": "14.12.2012",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120260.pdf"
+        }
+      ]
+    },
+    {
+      "code": "I",
+      "titleEn": "Social Security Schemes",
+      "titleTa": "சமூகப் பாதுகாப்புத் திட்டங்கள்",
+      "items": [
+        {
+          "sno": "1",
+          "title": "Revenue Department – Differently abled pension Reduction of the minimum age G.O. Ms. No 121 Social Welfare and Nutritious Meal Programme Department . Dated 21.12.2011",
+          "date": "21.12.2011",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120215-1.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Pension under social security schemes Grant of pension to unemployed persons with 40% and above with disabilities G.O. Ms. No 41 Social Welfare and Nutritious Meal Programme Department . Dated 28.05.2018",
+          "date": "28.05.2018",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120230.pdf"
+        },
+        {
+          "sno": "3",
+          "title": "Pension under social security schemes Change of Eligibility Criteria to the Differently Abled G.O. Ms. No 27 Social Welfare and Nutritious Meal Programme Department . Dated 22.02.2016",
+          "date": "22.02.2016",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120231-1.pdf"
+        }
+      ]
+    },
+    {
+      "code": "J",
+      "titleEn": "Legal",
+      "titleTa": "சட்டம் & சிறப்பு நீதிமன்றங்கள்",
+      "items": [
+        {
+          "sno": "1",
+          "title": "Government designated the Courts of the Principal Judge, City Civil Court Chennai and the Principal District Court / District Court in each Judicial District in the State of Tamil Nadu as the Special Courts under the Rights of Persons with Disabilities Act, 2016. Government Order. G.O. Ms. No 246 Home (Courts II) Department . Dated 21.05.2019",
+          "date": "21.05.2019",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120284-2.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Appoint the Principal Judge, City Civil Court, Chennai and the Principal District Judge / District Judge of the respective Judicial District as the Judge of the respective Special Court to try the offences under the Rights of Persons with Disabilities Act, 2016. Government Pleader Government Letter. Letter No. 41166(Cts VIA/2019-1) Home (Courts VIA) Department Secretariat Chennai Dated 28.08.2019",
+          "date": "28.08.2019",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120244.pdf"
+        }
+      ]
+    },
+    {
+      "code": "K",
+      "titleEn": "Accessibility and Barrier Free Environment",
+      "titleTa": "அணுகல்தன்மை & தடையற்ற சூழல்",
+      "items": [
+        {
+          "sno": "1",
+          "title": "Guidelines and Space Standards for Barrier Free Built Environment for Differently Abled Persons Central Public Works Department Ministry of Urban Affairs & Employment India 1998",
+          "date": null,
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120261.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Tamil Nadu Urban Local Bodies (Provision of Special Facilities for the Differently Abled Persons in the Multi-Storeyed and Public Buildings) Rules 2013 G.O.(Ms)No.21 Municipal Administration and Water Supply (MA.1) Department Dated: 01-02-2013.",
+          "date": "01-02-2013",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120269.pdf"
+        },
+        {
+          "sno": "3",
+          "title": "Harmonized guidelines and space standards for Barrier free built environment for persons with disabilities and elder persons 2016 – Government of India Manual. Government of India Ministry of Urban Development February 2016",
+          "date": null,
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120280.pdf"
+        },
+        {
+          "sno": "4",
+          "title": "Framing of the Tamil Nadu Combined Development and Building Rules 2019 including Barrier free built environment for persons with disabilities and elder persons. G.O.(Ms)No. 18 Municipal Administration and Water Supply (MA.1) Department Dated: 04-02-2019",
+          "date": "04-02-2019",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120294.pdf"
+        }
+      ]
+    },
+    {
+      "code": "L",
+      "titleEn": "Useful Government Employees Government Orders",
+      "titleTa": "அரசு ஊழியர்களுக்கான பயனுள்ள அரசாணைகள்",
+      "items": [
+        {
+          "sno": "1",
+          "title": "Increase of Rs. 2,500 Travel Allowance to Government Employees G.O.Ms.No.307, FINANCE [Pay Cell] DEPARTMENT Dated 13th October 2017. Page 7 Para No. 17",
+          "date": null,
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120295.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Professional Tax exemption for the Differntly Abled Persons Government of Tamil Nadu Gazette Extraordinary No. 145 Dated 1.06.2012",
+          "date": null,
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020072890.pdf"
+        },
+        {
+          "sno": "3",
+          "title": "Government letter on Transfer of Differently Abled persons to possibility to provide at nearby home town. Letter (Ms) No. 92/S/09 Dated 22.07.2009. Personnel and Administrative Reforms(S) Department, Secretariat , Chennai",
+          "date": "22.07.2009",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120286.pdf"
+        },
+        {
+          "sno": "4",
+          "title": "Special Casual Leave on International Differently Abled Day G.O. Ms. No 72 Social Welfare and Nutritious Meal Programme Department . Dated 26.05.2009",
+          "date": "26.05.2009",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120272.pdf"
+        },
+        {
+          "sno": "5",
+          "title": "Power given to provided Travel Allowances to the Differently Abled by Pay Drawing Officer itself G.O. (Ms) No. 315 Finance (Allowance) Dated 22.12.2015",
+          "date": "22.12.2015",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120277.pdf"
+        },
+        {
+          "sno": "6",
+          "title": "Special Permission for the Government Differently Abled Persons leaving office 15 Minutes in advance G.O. (Ms) No. 149 Personnel and Administrative Reforms Department, Dated 19.08.2008.",
+          "date": "19.08.2008",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120285.pdf"
+        },
+        {
+          "sno": "7",
+          "title": "Traveling Allowance to Government Employed Hearing Impaired Persons G.O. (Ms) No. 204 Finance (Allowance) Dated 30.06.2017",
+          "date": "30.06.2017",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120236.pdf"
+        },
+        {
+          "sno": "8",
+          "title": "Hearing Impaired and Visually Impaired are exemption from the basic training provided by the State Government Officer in Bhavani Sagar G.O. (Ms) No. 6 Personnel and Administrative Reforms (Training 1) Department, Dated 19.01.2018.",
+          "date": "19.01.2018",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2019/12/2019120231-3.pdf"
+        },
+        {
+          "sno": "9",
+          "title": "Exemption of attending duty for Differently Abled Government employees in Covid19 Pandemic Lockdown period from 24.03.2020 to 14.04.2020 G.O. Ms. No 2 Welfare of the Differently Abled Persons Department. Dated 31.03.2020",
+          "date": "31.03.2020",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020070968.pdf"
+        },
+        {
+          "sno": "10",
+          "title": "Exemption of attending duty for Differently Abled Government employees in Covid19 Pandemic Lockdown period from 15.04.2020 to 3.05.2020 G.O. Ms. No 3 Welfare of the Differently Abled Persons Department. Dated 17.04.2020",
+          "date": "17.04.2020",
+          "pdfUrl": null
+        },
+        {
+          "sno": "11",
+          "title": "Exemption of attending duty for Differently Abled Government employees in Covid19 Pandemic Lockdown period from 4.05.2020 to 17.05.2020 G.O. Ms. No 4 Welfare of the Differently Abled Persons Department. Dated 5.05.2020",
+          "date": null,
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020070950.pdf"
+        },
+        {
+          "sno": "12",
+          "title": "Exemption of attending duty for Differently Abled Government employees in Covid19 Lockdown period from 18.05.2020 to 31.05.2020 G.O. Ms. No 5 Welfare of the Differently Abled Persons Department. Dated 21.05.2020",
+          "date": "21.05.2020",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020070978.pdf"
+        },
+        {
+          "sno": "13",
+          "title": "Exemption of attending duty for Chennai, Kancheepuram, Tiruvallur and Chengalput District Differently Abled Government employees in Covid19 Pandemic Lockdown period from 1.06.2020 to 30.06.2020 G.O. Ms. No 6 Welfare of the Differently Abled Persons Department. Dated 3.06.2020",
+          "date": null,
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020070977.pdf"
+        },
+        {
+          "sno": "14",
+          "title": "Exemption of attending duty from Differently Abled Government employees in Covid19 Pandemic Lockdown period from 1.07.2020 to 15.07.2020 G.O. Ms. No 7 Welfare of the Differently Abled Persons Department. Dated 06.07.2020",
+          "date": "06.07.2020",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020070920.pdf"
+        },
+        {
+          "sno": "15",
+          "title": "Covid19 Pandemic – Regulation of period of absence of Government employees during lock down period – orders ( for Differently Abled Para ( vii) ) G.O. Ms. No 304 Revenue and Disaster Management (DM-II) Department. Dated 20.06..2020.",
+          "date": null,
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020070910.pdf"
+        },
+        {
+          "sno": "16",
+          "title": "Exemption of attending duty from Differently Abled Government employees in Covid19 Pandemic Lockdown period from 16.07.2020 to 31.07.2020 G.O. Ms. No 11 Welfare of the Differently Abled Persons Department. Dated 23.07.2020",
+          "date": "23.07.2020",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020072410.pdf"
+        },
+        {
+          "sno": "17",
+          "title": "Exemption of attending duty from Differently Abled Government employees in Covid19 Pandemic Lockdown period from 1.08.2020 to 31.08.2020 G.O. Ms. No 12 Welfare of the Differently Abled Persons Department. Dated 12.08.2020",
+          "date": "12.08.2020",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/08/2020081959.pdf"
+        },
+        {
+          "sno": "18",
+          "title": "M) COVID-19 Pandemic Guidelines and Assistance",
+          "date": null,
+          "pdfUrl": null
+        },
+        {
+          "sno": "1",
+          "title": "COVID-19-Issue Movement Passes to” Caregivers” of Differently Abled Persons with High Support Needs. Issued by Secretary to Government WELFARE OF THE DIFFERENTLY ABLED PERSONS DEPARTMENT, Secretariat, Chennai-600009 Circular No. 2103 /DAP 2/ 2020-1, Dated: 07-04-2020",
+          "date": "07-04-2020",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020071094.pdf"
+        },
+        {
+          "sno": "2",
+          "title": "Notice sent to the Civil Supplies and Consumer Protection Department to take suitable action for prioritizing the distribution of benefits by making Special arrangement of separate queues and also to initiate suitable measures for home delivery of ration supplies made available for persons with disabilities wherever it is required. Issued In the Court of State Commissioner for the Persons with Disabilities Chennai File No.229 /L.O.2/2020 Dated:16.04.2020",
+          "date": "16.04.2020",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020071074.pdf"
+        },
+        {
+          "sno": "3",
+          "title": "Livelihood of the Differently Abled in the Lockdown period Distribution of Cash assistance Rs.1000/- to 13.35 Lakhs to the National Identity Card holders of the Differently Abled G.O. Ms. No 311 Revenue and Disaster Management Department Dated 20.06.2020",
+          "date": "20.06.2020",
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020071026.pdf"
+        },
+        {
+          "sno": "4",
+          "title": "Guidelines for issuing Cash incentives to the Differently Abled in the Lockdown Period",
+          "date": null,
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020071024-1.pdf"
+        },
+        {
+          "sno": "5",
+          "title": "Additional Guidelines for issuing Cash incentives to the Differently Abled for those staying outside the Native District in the Lockdown Period",
+          "date": null,
+          "pdfUrl": "https://cdn.s3waas.gov.in/s3c81e728d9d4c2f636f067f89cc14862c/uploads/2020/07/2020071043.pdf"
+        }
+      ]
+    }
+  ]
+}
