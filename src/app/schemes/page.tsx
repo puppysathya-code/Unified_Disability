@@ -4,7 +4,34 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useA11y } from '@/context/A11yContext';
 import { SCHEME_CATEGORIES, Scheme, SchemeCategoryId, SCHEMES } from '@/data/schemes';
+import { RPWD_DISABILITIES } from '@/data/i18n';
 import { AccessibleModal } from '@/components/AccessibleModal';
+
+function getBroadDisabilityGroup(nameEn: string): string {
+  if (nameEn === 'Blindness' || nameEn === 'Low Vision') return 'visual';
+  if (nameEn === 'Deaf' || nameEn === 'Hard of Hearing' || nameEn === 'Speech and Language Disability') return 'hearing';
+  if (
+    nameEn === 'Locomotor Disability' ||
+    nameEn === 'Leprosy Cured Persons' ||
+    nameEn === 'Cerebral Palsy' ||
+    nameEn === 'Dwarfism' ||
+    nameEn === 'Muscular Dystrophy' ||
+    nameEn === 'Acid Attack Victims'
+  ) {
+    return 'locomotor';
+  }
+  if (
+    nameEn === 'Intellectual Disability' ||
+    nameEn === 'Specific Learning Disabilities' ||
+    nameEn === 'Autism Spectrum Disorder' ||
+    nameEn === 'Mental Illness' ||
+    nameEn === 'Multiple Sclerosis' ||
+    nameEn === 'Parkinson’s Disease'
+  ) {
+    return 'intellectual';
+  }
+  return 'multiple';
+}
 
 export default function SchemesPage() {
   const { prefs, t, bi, tpl, announce, speak } = useA11y();
@@ -19,7 +46,14 @@ export default function SchemesPage() {
     const q = query.trim().toLowerCase();
     return SCHEMES.filter((s) => {
       if (category !== 'all' && s.category !== category) return false;
-      if (disability !== 'all' && !s.disabilities.includes('all') && !s.disabilities.includes(disability)) return false;
+      if (disability !== 'all') {
+        const group = getBroadDisabilityGroup(disability);
+        const matches =
+          s.disabilities.includes('all') ||
+          s.disabilities.includes(disability) ||
+          s.disabilities.includes(group);
+        if (!matches) return false;
+      }
       if (age !== 'all' && !s.ages.includes('all') && !s.ages.includes(age)) return false;
       if (!q) return true;
       const hay = [
@@ -55,14 +89,24 @@ export default function SchemesPage() {
           <p>{t('finderDesc')}</p>
           <div className="finder-box__grid">
             <div className="form-group">
-              <label htmlFor="finder-disability" className="form-label">{t('finderDisabilityLabel')}</label>
+              <label htmlFor="finder-disability" className="form-label">
+                {isTa ? 'மாற்றுத்திறன் வகை (அனைத்து 21 RPwD வகைகள்)' : 'Disability Type (All 21 RPwD Disabilities)'}
+              </label>
               <select id="finder-disability" className="form-control" value={disability} onChange={(e) => setDisability(e.target.value)}>
-                <option value="all">{t('finderAll')}</option>
-                <option value="visual">{t('finderVisual')}</option>
-                <option value="hearing">{t('finderHearing')}</option>
-                <option value="locomotor">{t('finderLocomotor')}</option>
-                <option value="intellectual">{t('finderIntellectual')}</option>
-                <option value="multiple">{t('finderMultiple')}</option>
+                <option value="all">{isTa ? 'அனைத்து 21 வகைகளும்' : 'All 21 Disability Categories'}</option>
+                {Array.from(new Set(RPWD_DISABILITIES.map((d) => d.groupEn))).map((grpEn) => {
+                  const items = RPWD_DISABILITIES.filter((d) => d.groupEn === grpEn);
+                  const grpLabel = isTa ? items[0].groupTa : grpEn;
+                  return (
+                    <optgroup key={grpEn} label={grpLabel}>
+                      {items.map((d) => (
+                        <option key={d.en} value={d.en}>
+                          {isTa ? `${d.ta} (${d.en})` : `${d.en} (${d.ta})`}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
               </select>
             </div>
             <div className="form-group">

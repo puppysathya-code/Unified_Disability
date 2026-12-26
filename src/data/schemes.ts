@@ -43,7 +43,12 @@ export const SCHEMES: Scheme[] = [
   {
     id: 'niramaya-health-insurance',
     category: 'health',
-    disabilities: ['all', 'intellectual', 'multiple'],
+    disabilities: [
+      'Autism Spectrum Disorder',
+      'Cerebral Palsy',
+      'Intellectual Disability',
+      'Multiple Disabilities (incl. Deaf-Blindness)'
+    ],
     ages: ['all', 'child', 'adult', 'senior'],
     titleEn: 'Niramaya Health Insurance Scheme (National Trust)',
     titleTa: 'நிராமயா மருத்துவக் காப்பீட்டுத் திட்டம் (தேசிய அறக்கட்டளை)',
@@ -221,7 +226,17 @@ export const SCHEMES: Scheme[] = [
   {
     id: 'sewing-machines',
     category: 'livelihood',
-    disabilities: ['locomotor', 'hearing', 'intellectual'],
+    disabilities: [
+      'Locomotor Disability',
+      'Leprosy Cured Persons',
+      'Cerebral Palsy',
+      'Dwarfism',
+      'Muscular Dystrophy',
+      'Deaf',
+      'Hard of Hearing',
+      'Speech and Language Disability',
+      'Intellectual Disability'
+    ],
     ages: ['adult'],
     titleEn: 'Free Motorised Sewing Machines',
     titleTa: 'இலவச மோட்டார் பொருத்திய தையல் இயந்திரம்',
