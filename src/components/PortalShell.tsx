@@ -6,6 +6,7 @@ import { useA11y } from '@/context/A11yContext';
 import { UtilityBar } from './UtilityBar';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
+import { FloatingAiChat } from './FloatingAiChat';
 
 export function PortalShell({ children }: { children: React.ReactNode }) {
   const { t, tpl, politeMsg, assertiveMsg, toggleLang, toggleReadElement, announce, stopSpeech } = useA11y();
@@ -75,6 +76,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       </main>
 
       <SiteFooter />
+      <FloatingAiChat />
     </>
   );
 }
