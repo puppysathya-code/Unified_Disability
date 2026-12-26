@@ -6,6 +6,7 @@ import { useA11y } from '@/context/A11yContext';
 import { SCHEME_CATEGORIES, Scheme, SchemeCategoryId, SCHEMES } from '@/data/schemes';
 import { RPWD_DISABILITIES } from '@/data/i18n';
 import { AccessibleModal } from '@/components/AccessibleModal';
+import { getContentRecordById, getEffectiveStatus } from '@/lib/contentRegistry';
 
 function getBroadDisabilityGroup(nameEn: string): string {
   if (nameEn === 'Visually Impaired' || nameEn === 'Low Vision') return 'visual';
@@ -167,14 +168,41 @@ export default function SchemesPage() {
           <div className="grid grid--2">
             {filtered.map((s) => {
               const cat = SCHEME_CATEGORIES.find((c) => c.id === s.category);
+              const meta = getContentRecordById(s.id);
+              const effStatus = meta ? getEffectiveStatus(meta) : null;
               return (
                 <article key={s.id} className="card card--interactive" aria-labelledby={`scheme-title-${s.id}`}>
-                  <div className="card__meta">
+                  <div className="card__meta" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
                     <span className="badge">{cat ? bi(cat.en, cat.ta) : s.category}</span>
+                    {meta && effStatus && (
+                      <span
+                        className="badge"
+                        style={
+                          effStatus === 'verified'
+                            ? { background: 'var(--success-bg)', color: 'var(--success)', border: '1px solid var(--success)' }
+                            : { background: 'var(--accent-bg)', color: 'var(--text)', border: '1px solid var(--accent)' }
+                        }
+                      >
+                        {effStatus === 'verified'
+                          ? isTa ? `✓ சரிபார்க்கப்பட்டது (${meta.verified_date})` : `✓ Verified ${meta.verified_date}`
+                          : isTa ? 'மறுஆய்வு தேவை' : 'Review Due'}
+                      </span>
+                    )}
                   </div>
                   <h2 className="card__title" id={`scheme-title-${s.id}`}>{bi(s.titleEn, s.titleTa)}</h2>
                   <p className="card__subtitle"><strong>{bi(s.benefitEn, s.benefitTa)}</strong></p>
-                  <div className="card__body"><p>{bi(s.summaryEn, s.summaryTa)}</p></div>
+                  <div className="card__body">
+                    <p>{bi(s.summaryEn, s.summaryTa)}</p>
+                    {meta && (
+                      <p className="field-hint" style={{ marginTop: '0.5rem', marginBottom: 0 }}>
+                        <strong>{isTa ? 'மூல ஆவணம்:' : 'Source Doc:'}</strong>{' '}
+                        <span lang="en">{meta.source_document_number}</span>
+                        {' • '}
+                        <strong>{isTa ? 'மறுஆய்வு:' : 'Review Due:'}</strong>{' '}
+                        <span lang="en">{meta.review_due_date}</span>
+                      </p>
+                    )}
+                  </div>
                   <div className="card__actions">
                     <button type="button" className="btn btn--primary btn--sm" onClick={() => setSelected(s)}>
                       {t('viewDetails')}
@@ -207,6 +235,25 @@ export default function SchemesPage() {
             <ul>{(isTa ? selected.eligibilityTa : selected.eligibilityEn).map((i) => <li key={i}>{i}</li>)}</ul>
             <h3>{t('documentsHeading')}</h3>
             <ul>{(isTa ? selected.documentsTa : selected.documentsEn).map((i) => <li key={i}>{i}</li>)}</ul>
+            {(() => {
+              const meta = getContentRecordById(selected.id);
+              if (!meta) return null;
+              return (
+                <div className="callout callout--success" style={{ marginTop: '0.9rem', marginBottom: 0, fontSize: '0.88rem' }}>
+                  <strong>{isTa ? 'சரிபார்ப்பு & மூல ஆவண விவரம்' : 'Verification & Source Metadata'}</strong><br />
+                  {isTa ? 'ஆவண எண்:' : 'Source Document:'} <span lang="en">{meta.source_document_number}</span><br />
+                  {isTa ? 'வெளியீட்டுத் தேதி:' : 'Published:'} <span lang="en">{meta.published_date}</span>
+                  {' • '}
+                  {isTa ? 'சரிபார்ப்புத் தேதி:' : 'Verified:'} <span lang="en">{meta.verified_date}</span>
+                  {' • '}
+                  {isTa ? 'மறுஆய்வுத் தேதி:' : 'Review Due:'} <span lang="en">{meta.review_due_date}</span>
+                  <br />
+                  {isTa ? 'நிலை:' : 'Status:'} <code lang="en">{getEffectiveStatus(meta)}</code>
+                  {' • '}
+                  <Link href="/content-registry">{isTa ? 'முழு பதிவேட்டைக் காண்க' : 'Open Full Registry'}</Link>
+                </div>
+              );
+            })()}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginTop: '1.15rem' }}>
               <a href={selected.applyUrl} target="_blank" rel="noopener noreferrer" className="btn btn--primary">
                 {bi(selected.applyLabelEn, selected.applyLabelTa)} <span className="sr-only">{t('openExternalNote')}</span>

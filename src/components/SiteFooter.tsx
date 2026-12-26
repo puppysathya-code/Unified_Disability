@@ -54,6 +54,8 @@ export function SiteFooter() {
             <li><Link href="/udid-stats">{isTa ? 'UDID புள்ளிவிவரம் (3,755)' : 'UDID Live Stats (3,755)'}</Link></li>
             <li><Link href="/niramaya">{isTa ? 'நிராமயா மருத்துவக் காப்பீடு' : 'Niramaya Health Insurance'}</Link></li>
             <li><Link href="/orders">{isTa ? '2026 அரசாணைகள் (நேரலை)' : '2026 Live Government Orders'}</Link></li>
+            <li><Link href="/content-registry">{isTa ? 'சரிபார்க்கப்பட்ட தகவல் பதிவேடு (16 புலங்கள்)' : 'Verified Content Registry (16 Fields)'}</Link></li>
+            <li><a href="/api/content" target="_blank" rel="noopener noreferrer">{isTa ? 'திறந்த தரவு API (/api/content)' : 'Content Registry API (/api/content)'}</a></li>
           </ul>
           <div className="badge-row">
             <span className="std-badge" lang="en">WCAG 2.2 AAA</span>
