@@ -53,8 +53,7 @@ const COMPLAINT_CATEGORIES = [
   { id: 'udid', en: 'UDID Card / Disability Certificate Issue', ta: 'UDID அட்டை / மாற்றுத்திறனாளி சான்றிதழ் புகார்' },
   { id: 'device', en: 'Assistive Device / Mobility Aid Request', ta: 'உதவி உபகரணம் / நடமாட்டக் கருவி கோரிக்கை' },
   { id: 'transport', en: 'Free Bus Travel / Public Transport Issue (G.O. 18)', ta: 'இலவசப் பேருந்து / போக்குவரத்துப் புகார் (அரசாணை 18)' },
-  { id: 'legal', en: 'Police Protection / Legal Aid / FIR Request (Sec. 12)', ta: 'காவல் பாதுகாப்பு / சட்ட உதவி / FIR கோரிக்கை (பிரிவு 12)' },
-  { id: 'other', en: 'Other Grievance / Feedback', ta: 'பிற புகார் / கருத்து' }
+  { id: 'legal', en: 'Police Protection / Legal Aid / FIR Request (Sec. 12)', ta: 'காவல் பாதுகாப்பு / சட்ட உதவி / FIR கோரிக்கை (பிரிவு 12)' }
 ];
 
 export default function GrievancePage() {
