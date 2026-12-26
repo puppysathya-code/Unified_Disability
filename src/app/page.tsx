@@ -7,7 +7,6 @@ import { AUDIT_GAPS } from '@/data/i18n';
 import { SCHEMES } from '@/data/schemes';
 import { LiveOrdersSection } from '@/components/LiveOrdersSection';
 import { UdidDashboard } from '@/components/UdidDashboard';
-import { ThiranthunaiLogo } from '@/components/ThiranthunaiLogo';
 
 export default function HomePage() {
   const { prefs, t, bi, toggleReadElement } = useA11y();
@@ -75,10 +74,7 @@ export default function HomePage() {
       <section className="hero" aria-labelledby="home-heading">
         <div className="container hero__grid">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '0.9rem' }}>
-              <ThiranthunaiLogo size={52} title={t('siteTitle')} />
-              <span className="hero__kicker" style={{ margin: 0 }}>{t('heroKicker')}</span>
-            </div>
+            <span className="hero__kicker">{t('heroKicker')}</span>
             <h1 id="home-heading" tabIndex={-1}>{t('heroTitle')}</h1>
             <p className="hero__lead">{t('heroLead')}</p>
             <div className="hero__actions">
@@ -120,6 +116,32 @@ export default function HomePage() {
               </a>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <section className="section" aria-label={isTa ? 'திறன்துணை தமிழ்நாடு அடையாளச் சித்திரம்' : 'Thiranthunai Tamil Nadu brand visual'} style={{ paddingBottom: 0 }}>
+        <div className="container">
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 16,
+              border: '2px solid var(--border)',
+              overflow: 'hidden',
+              boxShadow: '0 6px 24px rgba(10, 61, 98, 0.1)'
+            }}
+          >
+            <img
+              src="/images/thiranthunai-brand.jpg"
+              alt={
+                isTa
+                  ? 'திறன்துணை தமிழ்நாடு — உள்ளடக்கிய ஆதரவின் மூலம் வாழ்க்கையை மேம்படுத்துதல்: கல்வி, வேலைவாய்ப்பு, மருத்துவம், சமூகத் தொடர்பு மற்றும் நடமாட்ட ஆதரவுடன் கூடிய தமிழ்நாடு வரைபடம்.'
+                  : 'Empowering Lives Through Inclusive Support — Tamil Nadu map illustrating Education for All, Employment, Healthcare, Social Interaction, and Mobility support.'
+              }
+              width={1200}
+              height={628}
+              style={{ width: '100%', height: 'auto', display: 'block' }}
+            />
+          </div>
         </div>
       </section>
 

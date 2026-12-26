@@ -26,7 +26,20 @@ export const metadata: Metadata = {
   description:
     'Thiranthunai Tamil Nadu (திறன்துணை தமிழ்நாடு): unified bilingual WCAG 2.2 AA/AAA portal for welfare schemes, 38 districts, legal library, opportunities, DPO/NGO directory, AI assistant, and protection complaints.',
   manifest: '/manifest.webmanifest',
-  applicationName: 'Thiranthunai Tamil Nadu'
+  applicationName: 'Thiranthunai Tamil Nadu',
+  openGraph: {
+    title: 'Thiranthunai Tamil Nadu | திறன்துணை தமிழ்நாடு',
+    description:
+      'Empowering Lives Through Inclusive Support — Unified bilingual portal for all 38 districts of Tamil Nadu.',
+    images: [
+      {
+        url: '/images/thiranthunai-brand.jpg',
+        width: 1200,
+        height: 628,
+        alt: 'Thiranthunai Tamil Nadu — Empowering Lives Through Inclusive Support'
+      }
+    ]
+  }
 };
 
 export const viewport: Viewport = {
