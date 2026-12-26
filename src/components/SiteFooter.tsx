@@ -12,7 +12,7 @@ export function SiteFooter() {
     <footer className="site-footer" role="contentinfo">
       <div className="container footer-grid">
         <div>
-          <h2 className="footer-heading">{isTa ? 'மாற்றுத்திறனாளிகள் பாதுகாப்பு & நல தளம்' : t('footerApexTitle')}</h2>
+          <h2 className="footer-heading">{isTa ? 'திறன்துணை தமிழ்நாடு' : 'Thiranthunai Tamil Nadu'}</h2>
           <p>{isTa ? 'Rights of Persons with Disabilities Act, 2016 கீழ் செயல்படுகிறது' : 'Operates in alignment with the Rights of Persons with Disabilities Act, 2016'}</p>
           <span className="motto-pill">
             {isTa ? 'உரிமை • பாதுகாப்பு • நீதி' : 'Rights • Protection • Justice'}
@@ -54,8 +54,13 @@ export function SiteFooter() {
             <li><Link href="/udid-stats">{isTa ? 'UDID புள்ளிவிவரம் (3,755)' : 'UDID Live Stats (3,755)'}</Link></li>
             <li><Link href="/niramaya">{isTa ? 'நிராமயா மருத்துவக் காப்பீடு' : 'Niramaya Health Insurance'}</Link></li>
             <li><Link href="/orders">{isTa ? '2026 அரசாணைகள் (நேரலை)' : '2026 Live Government Orders'}</Link></li>
+            <li><Link href="/legal-library">{isTa ? 'சட்ட & ஆவண நூலகம் (RTI & தீர்ப்புகள்)' : 'Legal Library (Acts, RTI & Judgments)'}</Link></li>
+            <li><Link href="/opportunities">{isTa ? 'கல்வி, வேலைவாய்ப்பு & உபகரணங்கள்' : 'Education, Employment & Devices'}</Link></li>
+            <li><Link href="/dpo-ngo">{isTa ? 'DPO / NGO அடைவு & பதிவு' : 'DPO / NGO Directory & Verification'}</Link></li>
+            <li><Link href="/assistant">{isTa ? 'சரிபார்க்கப்பட்ட AI உதவியாளர்' : 'AI Assistant (Verified KB)'}</Link></li>
+            <li><Link href="/admin">{isTa ? 'நிர்வாகக் கட்டுப்பாட்டுப் பலகை' : 'Admin Dashboard'}</Link></li>
             <li><Link href="/content-registry">{isTa ? 'சரிபார்க்கப்பட்ட தகவல் பதிவேடு (16 புலங்கள்)' : 'Verified Content Registry (16 Fields)'}</Link></li>
-            <li><a href="/api/content" target="_blank" rel="noopener noreferrer">{isTa ? 'திறந்த தரவு API (/api/content)' : 'Content Registry API (/api/content)'}</a></li>
+            <li><Link href="/accessibility">{isTa ? 'அணுகல்தன்மை & தரநிலைகள்' : 'Accessibility & Standards'}</Link></li>
           </ul>
           <div className="badge-row">
             <span className="std-badge" lang="en">WCAG 2.2 AAA</span>

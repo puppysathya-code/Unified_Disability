@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useA11y } from '@/context/A11yContext';
+import { ThiranthunaiLogo } from './ThiranthunaiLogo';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -14,13 +15,12 @@ const NAV_ITEMS = [
   { href: '/', key: 'navHome' },
   { href: '/districts', key: 'navDistricts' },
   { href: '/schemes', key: 'navSchemes' },
-  { href: '/niramaya', key: 'navNiramaya' },
-  { href: '/orders', key: 'navOrders' },
-  { href: '/udid-stats', key: 'navUdidStats' },
-  { href: '/police', key: 'navPolice' },
-  { href: '/rights', key: 'navRights' },
+  { href: '/opportunities', key: 'navOpportunities' },
+  { href: '/legal-library', key: 'navLegalLibrary' },
+  { href: '/dpo-ngo', key: 'navDpoNgo' },
+  { href: '/assistant', key: 'navAssistant' },
   { href: '/grievance', key: 'navGrievance' },
-  { href: '/accessibility', key: 'navAccessibility' }
+  { href: '/admin', key: 'navAdmin' }
 ];
 
 export function SiteHeader() {
@@ -56,14 +56,7 @@ export function SiteHeader() {
     <header className="site-header" role="banner">
       <div className="container site-header__inner" style={{ flexWrap: 'wrap' }}>
         <Link href="/" className="brand" onClick={() => { stopSpeech(); setMenuOpen(false); }}>
-          <svg className="brand__emblem" width="56" height="56" viewBox="0 0 64 64" role="img" aria-labelledby="emblem-title">
-            <title id="emblem-title">{t('siteTitle')}</title>
-            <rect width="64" height="64" rx="14" fill="#0A3D62" />
-            <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#F5B700" strokeWidth="2" />
-            <path d="M18 46h28M22 46V31l10-9 10 9v15" fill="none" stroke="#F5B700" strokeWidth="2.4" strokeLinejoin="round" opacity="0.45" />
-            <circle cx="32" cy="18" r="5" fill="#FFFFFF" />
-            <path d="M20 27c4 1 8 1.5 12 1.5s8-.5 12-1.5M32 28.5V39m0 0l-8 11m8-11l8 11" fill="none" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <ThiranthunaiLogo size={56} title={t('siteTitle')} />
           <div className="brand__text">
             <span className="brand__eyebrow">{t('deptSubtitle')}</span>
             <span className="brand__title">{t('siteTitle')}</span>

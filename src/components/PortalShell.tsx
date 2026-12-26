@@ -25,7 +25,13 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       '/police': `${t('navPolice')} — ${t('siteTitle')}`,
       '/rights': `${t('navRights')} — ${t('siteTitle')}`,
       '/grievance': `${t('navGrievance')} — ${t('siteTitle')}`,
-      '/accessibility': `${t('navAccessibility')} — ${t('siteTitle')}`
+      '/accessibility': `${t('navAccessibility')} — ${t('siteTitle')}`,
+      '/opportunities': `${t('navOpportunities')} — ${t('siteTitle')}`,
+      '/legal-library': `${t('navLegalLibrary')} — ${t('siteTitle')}`,
+      '/dpo-ngo': `${t('navDpoNgo')} — ${t('siteTitle')}`,
+      '/assistant': `${t('navAssistant')} — ${t('siteTitle')}`,
+      '/admin': `${t('navAdmin')} — ${t('siteTitle')}`,
+      '/content-registry': `Content Registry — ${t('siteTitle')}`
     };
     const title = map[pathname] ?? t('siteTitle');
     document.title = title;

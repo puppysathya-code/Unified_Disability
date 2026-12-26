@@ -19,10 +19,14 @@ const notoSansTamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
-  title: 'Tamil Nadu Inclusive Disability Welfare Portal',
+  title: {
+    default: 'Thiranthunai Tamil Nadu | திறன்துணை தமிழ்நாடு',
+    template: '%s — Thiranthunai Tamil Nadu'
+  },
   description:
-    'Unified bilingual (Tamil & English) WCAG 2.2 AA/AAA accessible welfare portal for Persons with Disabilities across all 38 districts of Tamil Nadu.',
-  manifest: '/manifest.webmanifest'
+    'Thiranthunai Tamil Nadu (திறன்துணை தமிழ்நாடு): unified bilingual WCAG 2.2 AA/AAA portal for welfare schemes, 38 districts, legal library, opportunities, DPO/NGO directory, AI assistant, and protection complaints.',
+  manifest: '/manifest.webmanifest',
+  applicationName: 'Thiranthunai Tamil Nadu'
 };
 
 export const viewport: Viewport = {

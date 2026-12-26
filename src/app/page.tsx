@@ -7,22 +7,84 @@ import { AUDIT_GAPS } from '@/data/i18n';
 import { SCHEMES } from '@/data/schemes';
 import { LiveOrdersSection } from '@/components/LiveOrdersSection';
 import { UdidDashboard } from '@/components/UdidDashboard';
+import { ThiranthunaiLogo } from '@/components/ThiranthunaiLogo';
 
 export default function HomePage() {
   const { prefs, t, bi, toggleReadElement } = useA11y();
   const isTa = prefs.lang === 'ta';
+
+  const pillars = [
+    {
+      href: '/districts',
+      titleEn: 'All 38 District Offices',
+      titleTa: '38 மாவட்ட அலுவலகங்கள்',
+      descEn: 'Searchable database with Collectorate, DDAWO, and verified police station emails across all 38 districts.',
+      descTa: '38 மாவட்ட ஆட்சியர், நல அலுவலர் (DDAWO) மற்றும் காவல் நிலைய மின்னஞ்சல்கள்.',
+      ctaEn: 'Explore 38 Districts',
+      ctaTa: 'மாவட்டங்களைக் காண்க'
+    },
+    {
+      href: '/schemes',
+      titleEn: 'Welfare Schemes & Eligibility Finder',
+      titleTa: 'நலத்திட்டங்கள் & தகுதித் தேடுபொறி',
+      descEn: 'Interactive finder across all 21 RPwD disabilities covering allowances, Niramaya, scholarships, loans & devices.',
+      descTa: '21 RPwD வகைகளுக்கான நலத்திட்டங்கள், நிராமயா காப்பீடு, உதவித்தொகை & கடன் மானியம்.',
+      ctaEn: 'Check Eligibility',
+      ctaTa: 'தகுதியைச் சரிபார்க்க'
+    },
+    {
+      href: '/legal-library',
+      titleEn: 'Legal & Reference Library',
+      titleTa: 'சட்ட & ஆவண நூலகம்',
+      descEn: 'Structured access to RPwD Act 2016, National Trust Act, 2026 G.O.s, RTI templates & landmark Supreme Court judgments.',
+      descTa: 'RPwD சட்டம் 2016, 2026 அரசாணைகள், RTI மாதிரிப் படிவம் & முக்கிய நீதிமன்றத் தீர்ப்புகள்.',
+      ctaEn: 'Open Legal Library',
+      ctaTa: 'சட்ட நூலகம் திற'
+    },
+    {
+      href: '/opportunities',
+      titleEn: 'Education, Employment & Devices',
+      titleTa: 'கல்வி, வேலைவாய்ப்பு & உபகரணங்கள்',
+      descEn: 'Dedicated hubs for 2× Reader’s Allowance, VR learning, 4% reservation, exam weightage, AI devices & dwarfism scooters.',
+      descTa: 'இரு மடங்கு வாசிப்பாளர் உதவி, VR கற்றல், 4% இடஒதுக்கீடு, AI உபகரணங்கள் & ஸ்கூட்டர்.',
+      ctaEn: 'Explore Hubs',
+      ctaTa: 'வாய்ப்புகளைக் காண்க'
+    },
+    {
+      href: '/dpo-ngo',
+      titleEn: 'DPO / NGO Directory & Verification',
+      titleTa: 'DPO / NGO அடைவு & சரிபார்ப்பு',
+      descEn: 'Verified national & state disability institutions plus a moderated registration workflow connected to the Admin Dashboard.',
+      descTa: 'அதிகாரப்பூர்வ நிறுவனங்கள் மற்றும் நிர்வாகச் சரிபார்ப்புடன் கூடிய DPO / NGO பதிவு வசதி.',
+      ctaEn: 'Browse & Register',
+      ctaTa: 'அடைவைக் காண்க'
+    },
+    {
+      href: '/assistant',
+      titleEn: 'Verified-Knowledge AI Assistant',
+      titleTa: 'சரிபார்க்கப்பட்ட AI உதவியாளர்',
+      descEn: 'Ask questions in Tamil or English — answered strictly from verified laws, schemes, 2026 G.O.s & 38-district records.',
+      descTa: 'தமிழ் அல்லது ஆங்கிலத்தில் கேள்வி கேளுங்கள் — சரிபார்க்கப்பட்ட தரவுகளிலிருந்து உடனடிப் பதில்.',
+      ctaEn: 'Ask Assistant',
+      ctaTa: 'உதவியாளரிடம் கேளுங்கள்'
+    }
+  ];
 
   return (
     <>
       <section className="hero" aria-labelledby="home-heading">
         <div className="container hero__grid">
           <div>
-            <span className="hero__kicker" lang="en">{t('heroKicker')}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '0.9rem' }}>
+              <ThiranthunaiLogo size={52} title={t('siteTitle')} />
+              <span className="hero__kicker" style={{ margin: 0 }}>{t('heroKicker')}</span>
+            </div>
             <h1 id="home-heading" tabIndex={-1}>{t('heroTitle')}</h1>
             <p className="hero__lead">{t('heroLead')}</p>
             <div className="hero__actions">
-              <Link href="/districts" className="btn btn--gold">{t('heroCtaDistricts')}</Link>
-              <Link href="/schemes" className="btn btn--on-dark">{t('heroCtaSchemes')}</Link>
+              <Link href="/schemes" className="btn btn--gold">{t('heroCtaSchemes')}</Link>
+              <Link href="/districts" className="btn btn--on-dark">{t('heroCtaDistricts')}</Link>
+              <Link href="/assistant" className="btn btn--on-dark">{t('navAssistant')}</Link>
               <button
                 type="button"
                 className="btn btn--on-dark"
@@ -49,6 +111,14 @@ export default function HomePage() {
                 <span>{t('helpline3Desc')}</span>
               </a>
             </div>
+            <div style={{ marginTop: '0.85rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <Link href="/grievance" className="btn btn--gold btn--sm" style={{ flex: 1, justifyContent: 'center' }}>
+                {isTa ? 'புகார் பதிவு செய்க' : 'File Complaint'}
+              </Link>
+              <a href="tel:112" className="btn btn--emergency btn--sm" style={{ justifyContent: 'center' }}>
+                112
+              </a>
+            </div>
           </aside>
         </div>
       </section>
@@ -69,14 +139,45 @@ export default function HomePage() {
               <span className="stat-card__label">{t('statDisabilities')}</span>
             </div>
             <div className="stat-card">
-              <span className="stat-card__value">2</span>
-              <span className="stat-card__label">{t('statLanguages')}</span>
+              <span className="stat-card__value">1,807</span>
+              <span className="stat-card__label">{isTa ? 'காவல் நிலையங்கள்' : 'Police Stations Mapped'}</span>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section section--alt" aria-labelledby="home-udid-heading">
+      <section className="section section--alt" aria-labelledby="pillars-heading">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <h2 id="pillars-heading">
+                {isTa ? 'திறன்துணை தமிழ்நாடு — 6 முக்கிய சேவை மையங்கள்' : 'Thiranthunai Tamil Nadu — 6 Core Citizen Hubs'}
+              </h2>
+              <p>
+                {isTa
+                  ? 'ஒரே இடத்தில் நலத்திட்டங்கள், சட்டம், கல்வி, வேலைவாய்ப்பு, DPO/NGO மற்றும் AI வழிகாட்டல்.'
+                  : 'Unified bilingual pathways designed for clarity, screen-reader navigation, and rapid citizen access.'}
+              </p>
+            </div>
+            <Link href="/content-registry" className="btn btn--secondary btn--sm">
+              {isTa ? 'சரிபார்ப்புப் பதிவேடு' : 'Verified Registry'}
+            </Link>
+          </div>
+          <div className="grid grid--3">
+            {pillars.map((p) => (
+              <article key={p.href} className="card card--interactive">
+                <h3 className="card__title">{bi(p.titleEn, p.titleTa)}</h3>
+                <div className="card__body"><p>{bi(p.descEn, p.descTa)}</p></div>
+                <div className="card__actions">
+                  <Link href={p.href} className="btn btn--primary btn--sm">{bi(p.ctaEn, p.ctaTa)}</Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="home-udid-heading">
         <div className="container">
           <div className="section-header">
             <div>
@@ -89,7 +190,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="home-orders-heading">
+      <section className="section section--alt" aria-labelledby="home-orders-heading">
         <div className="container">
           <div className="section-header">
             <div>
@@ -99,47 +200,6 @@ export default function HomePage() {
             <Link href="/orders" className="btn btn--secondary">{t('navOrders')}</Link>
           </div>
           <LiveOrdersSection compact limit={4} />
-        </div>
-      </section>
-
-      <section className="section section--alt" aria-labelledby="quick-services-heading">
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <h2 id="quick-services-heading">{t('homeServicesTitle')}</h2>
-              <p>{t('homeServicesDesc')}</p>
-            </div>
-          </div>
-          <div className="grid grid--2">
-            <article className="card card--interactive">
-              <h3 className="card__title">{t('quickCard1Title')}</h3>
-              <div className="card__body"><p>{t('quickCard1Desc')}</p></div>
-              <div className="card__actions">
-                <Link href="/districts" className="btn btn--primary">{t('navDistricts')}</Link>
-              </div>
-            </article>
-            <article className="card card--interactive">
-              <h3 className="card__title">{t('quickCard2Title')}</h3>
-              <div className="card__body"><p>{t('quickCard2Desc')}</p></div>
-              <div className="card__actions">
-                <Link href="/schemes" className="btn btn--primary">{t('navSchemes')}</Link>
-              </div>
-            </article>
-            <article className="card card--interactive">
-              <h3 className="card__title">{t('quickCard3Title')}</h3>
-              <div className="card__body"><p>{t('quickCard3Desc')}</p></div>
-              <div className="card__actions">
-                <Link href="/rights" className="btn btn--primary">{t('navRights')}</Link>
-              </div>
-            </article>
-            <article className="card card--interactive">
-              <h3 className="card__title">{t('quickCard4Title')}</h3>
-              <div className="card__body"><p>{t('quickCard4Desc')}</p></div>
-              <div className="card__actions">
-                <Link href="/grievance" className="btn btn--primary">{t('navGrievance')}</Link>
-              </div>
-            </article>
-          </div>
         </div>
       </section>
 
