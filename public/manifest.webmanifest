@@ -1,0 +1,18 @@
+{
+  "name": "Tamil Nadu Inclusive Disability Welfare Portal",
+  "short_name": "TN Inclusive",
+  "description": "Unified bilingual (Tamil & English) WCAG 2.2 AAA accessible portal for Persons with Disabilities across all 38 districts of Tamil Nadu.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0A3D62",
+  "theme_color": "#0A3D62",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%230A3D62'/%3E%3Ccircle cx='96' cy='58' r='20' fill='%23F5B700'/%3E%3Cpath d='M96 86v42m-32-24h64m-32 24l-26 36m26-36l26 36' stroke='%23FFFFFF' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
