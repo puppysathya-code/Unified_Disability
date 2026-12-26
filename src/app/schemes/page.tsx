@@ -8,7 +8,7 @@ import { RPWD_DISABILITIES } from '@/data/i18n';
 import { AccessibleModal } from '@/components/AccessibleModal';
 
 function getBroadDisabilityGroup(nameEn: string): string {
-  if (nameEn === 'Blindness' || nameEn === 'Low Vision') return 'visual';
+  if (nameEn === 'Visually Impaired' || nameEn === 'Low Vision') return 'visual';
   if (nameEn === 'Deaf' || nameEn === 'Hard of Hearing' || nameEn === 'Speech and Language Disability') return 'hearing';
   if (
     nameEn === 'Locomotor Disability' ||

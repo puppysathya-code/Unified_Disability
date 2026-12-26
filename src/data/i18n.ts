@@ -133,7 +133,7 @@ export const I18N: Record<Lang, Record<string, string>> = {
     finderDisabilityLabel: 'Disability Category',
     finderAgeLabel: 'Age Group',
     finderAll: 'All Categories',
-    finderVisual: 'Visual Impairment / Blindness / Low Vision',
+    finderVisual: 'Visually Impaired / Low Vision',
     finderHearing: 'Hearing / Speech Impairment',
     finderLocomotor: 'Locomotor / Muscular / Spinal Cord',
     finderIntellectual: 'Intellectual / Autism / Learning',
@@ -453,7 +453,7 @@ export const I18N: Record<Lang, Record<string, string>> = {
 };
 
 export const RPWD_DISABILITIES = [
-  { groupEn: 'Physical & Visual', groupTa: 'உடல் மற்றும் பார்வை', en: 'Blindness', ta: 'பார்வையின்மை' },
+  { groupEn: 'Physical & Visual', groupTa: 'உடல் மற்றும் பார்வை', en: 'Visually Impaired', ta: 'பார்வையின்மை' },
   { groupEn: 'Physical & Visual', groupTa: 'உடல் மற்றும் பார்வை', en: 'Low Vision', ta: 'குறைந்த பார்வை' },
   { groupEn: 'Physical & Visual', groupTa: 'உடல் மற்றும் பார்வை', en: 'Locomotor Disability', ta: 'உடல் இயக்க மாற்றுத்திறன்' },
   { groupEn: 'Physical & Visual', groupTa: 'உடல் மற்றும் பார்வை', en: 'Leprosy Cured Persons', ta: 'தொழுநோய் குணமடைந்தோர்' },
