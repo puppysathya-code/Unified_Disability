@@ -45,7 +45,6 @@ const COMPLAINT_CATEGORIES = [
   { id: 'scheme', en: 'Welfare Scheme Delay / Maintenance Grant Issue', ta: 'நலத்திட்டத் தாமதம் / பராமரிப்பு உதவித்தொகை புகார்' },
   { id: 'udid', en: 'UDID Card / Disability Certificate Issue', ta: 'UDID அட்டை / மாற்றுத்திறனாளி சான்றிதழ் புகார்' },
   { id: 'device', en: 'Assistive Device / Mobility Aid Request', ta: 'உதவி உபகரணம் / நடமாட்டக் கருவி கோரிக்கை' },
-  { id: 'employment', en: 'Job / Promotion / Workplace Denial (Sec. 33 & 34)', ta: 'வேலைவாய்ப்பு / பதவி உயர்வு மறுப்பு (பிரிவு 33 & 34)' },
   { id: 'transport', en: 'Free Bus Travel / Public Transport Issue (G.O. 18)', ta: 'இலவசப் பேருந்து / போக்குவரத்துப் புகார் (அரசாணை 18)' },
   { id: 'legal', en: 'Police Protection / Legal Aid / FIR Request (Sec. 12)', ta: 'காவல் பாதுகாப்பு / சட்ட உதவி / FIR கோரிக்கை (பிரிவு 12)' },
   { id: 'other', en: 'Other Grievance / Feedback', ta: 'பிற புகார் / கருத்து' }
