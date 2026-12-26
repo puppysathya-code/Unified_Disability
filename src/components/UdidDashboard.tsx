@@ -87,11 +87,11 @@ export function UdidDashboard({ compact = false }: UdidDashboardProps) {
   }, [data.districts, query, sortField, sortDir, bi, isTa]);
 
   const topGenerated = useMemo(
-    () => [...data.districts].sort((a, b) => b.generated3m - a.generated3m).slice(0, 8),
+    () => [...data.districts].sort((a, b) => b.generated3m - a.generated3m),
     [data.districts]
   );
   const topPending = useMemo(
-    () => [...data.districts].sort((a, b) => b.totalPending - a.totalPending).slice(0, 8),
+    () => [...data.districts].sort((a, b) => b.totalPending - a.totalPending),
     [data.districts]
   );
 
@@ -288,21 +288,28 @@ export function UdidDashboard({ compact = false }: UdidDashboardProps) {
             </div>
           </div>
 
-          {/* Gender & Top District Charts */}
-          <div className="grid grid--2" style={{ marginBottom: '2rem' }}>
+          {/* All 38 Districts Ranked Charts */}
+          <div className="grid grid--2" style={{ marginBottom: '2rem', alignItems: 'start' }}>
             <section className="card" aria-labelledby="top-gen-heading">
               <h2 id="top-gen-heading" className="card__title">
-                {isTa ? 'அதிக அட்டைகள் வழங்கிய 8 மாவட்டங்கள் (கடந்த 3 மாதங்கள்)' : 'Top 8 Districts by UDID Cards Generated (Last 3 Months)'}
+                {isTa
+                  ? 'அனைத்து 38 மாவட்டங்கள் — UDID அட்டைகள் வழங்கியவை (கடந்த 3 மாதங்கள்)'
+                  : 'Top 38 Districts by UDID Cards Generated (Last 3 Months)'}
               </h2>
               <ul className="bar-list">
-                {topGenerated.map((d) => (
+                {topGenerated.map((d, idx) => (
                   <li key={d.districtId} className="bar-row">
                     <div className="bar-row__head">
-                      <span className="bar-row__label">{bi(d.nameEn, d.nameTa)}</span>
+                      <span className="bar-row__label">
+                        {idx + 1}. {bi(d.nameEn, d.nameTa)}
+                      </span>
                       <span className="bar-row__val">{fmt(d.generated3m)}</span>
                     </div>
                     <div className="bar-track" aria-hidden="true">
-                      <div className="bar-fill bar-fill--success" style={{ width: `${(d.generated3m / maxGen) * 100}%` }} />
+                      <div
+                        className="bar-fill bar-fill--success"
+                        style={{ width: `${Math.max(d.generated3m > 0 ? 1.5 : 0, (d.generated3m / maxGen) * 100)}%` }}
+                      />
                     </div>
                   </li>
                 ))}
@@ -311,17 +318,24 @@ export function UdidDashboard({ compact = false }: UdidDashboardProps) {
 
             <section className="card" aria-labelledby="top-pend-heading">
               <h2 id="top-pend-heading" className="card__title">
-                {isTa ? 'அதிக நிலுவை உள்ள 8 மாவட்டங்கள்' : 'Top 8 Districts by Pending Applications'}
+                {isTa
+                  ? 'அனைத்து 38 மாவட்டங்கள் — நிலுவை விண்ணப்பங்கள்'
+                  : 'Top 38 Districts by Pending Applications'}
               </h2>
               <ul className="bar-list">
-                {topPending.map((d) => (
+                {topPending.map((d, idx) => (
                   <li key={d.districtId} className="bar-row">
                     <div className="bar-row__head">
-                      <span className="bar-row__label">{bi(d.nameEn, d.nameTa)}</span>
+                      <span className="bar-row__label">
+                        {idx + 1}. {bi(d.nameEn, d.nameTa)}
+                      </span>
                       <span className="bar-row__val">{fmt(d.totalPending)}</span>
                     </div>
                     <div className="bar-track" aria-hidden="true">
-                      <div className="bar-fill bar-fill--danger" style={{ width: `${(d.totalPending / maxPend) * 100}%` }} />
+                      <div
+                        className="bar-fill bar-fill--danger"
+                        style={{ width: `${Math.max(d.totalPending > 0 ? 1.5 : 0, (d.totalPending / maxPend) * 100)}%` }}
+                      />
                     </div>
                   </li>
                 ))}
