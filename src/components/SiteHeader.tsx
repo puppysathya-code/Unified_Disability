@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: '/', key: 'navHome' },
   { href: '/districts', key: 'navDistricts' },
   { href: '/schemes', key: 'navSchemes' },
+  { href: '/niramaya', key: 'navNiramaya' },
   { href: '/orders', key: 'navOrders' },
   { href: '/udid-stats', key: 'navUdidStats' },
   { href: '/police', key: 'navPolice' },

@@ -19,6 +19,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       '/': t('siteTitle'),
       '/districts': `${t('navDistricts')} — ${t('siteTitle')}`,
       '/schemes': `${t('navSchemes')} — ${t('siteTitle')}`,
+      '/niramaya': `${t('navNiramaya')} — ${t('siteTitle')}`,
       '/orders': `${t('navOrders')} — ${t('siteTitle')}`,
       '/udid-stats': `${t('navUdidStats')} — ${t('siteTitle')}`,
       '/police': `${t('navPolice')} — ${t('siteTitle')}`,

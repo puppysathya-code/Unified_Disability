@@ -52,6 +52,7 @@ export function SiteFooter() {
             <li><Link href="/districts#district-email-directory">{isTa ? 'மாவட்ட ஆட்சியர் & அலுவலர் தொடர்புகள்' : 'District Collector & DDAWO Emails'}</Link></li>
             <li><Link href="/police">{isTa ? 'காவல் நிலைய மின்னஞ்சல்கள் (1,807)' : 'Police Station Emails (1,807)'}</Link></li>
             <li><Link href="/udid-stats">{isTa ? 'UDID புள்ளிவிவரம் (3,755)' : 'UDID Live Stats (3,755)'}</Link></li>
+            <li><Link href="/niramaya">{isTa ? 'நிராமயா மருத்துவக் காப்பீடு' : 'Niramaya Health Insurance'}</Link></li>
             <li><Link href="/orders">{isTa ? '2026 அரசாணைகள் (நேரலை)' : '2026 Live Government Orders'}</Link></li>
           </ul>
           <div className="badge-row">

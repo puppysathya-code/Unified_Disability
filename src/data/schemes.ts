@@ -1,4 +1,4 @@
-export type SchemeCategoryId = 'all' | 'pension' | 'devices' | 'education' | 'livelihood' | 'marriage' | 'identity';
+export type SchemeCategoryId = 'all' | 'health' | 'pension' | 'devices' | 'education' | 'livelihood' | 'marriage' | 'identity';
 
 export interface SchemeCategory {
   id: SchemeCategoryId;
@@ -30,6 +30,7 @@ export interface Scheme {
 
 export const SCHEME_CATEGORIES: SchemeCategory[] = [
   { id: 'all', en: 'All Categories', ta: 'அனைத்து வகைகளும்' },
+  { id: 'health', en: 'Health Insurance', ta: 'மருத்துவக் காப்பீடு' },
   { id: 'pension', en: 'Monthly Allowances', ta: 'மாதாந்திர உதவித்தொகை' },
   { id: 'devices', en: 'Assistive Devices', ta: 'உதவி உபகரணங்கள்' },
   { id: 'education', en: 'Education & Scholarships', ta: 'கல்வி & உதவித்தொகை' },
@@ -39,6 +40,49 @@ export const SCHEME_CATEGORIES: SchemeCategory[] = [
 ];
 
 export const SCHEMES: Scheme[] = [
+  {
+    id: 'niramaya-health-insurance',
+    category: 'health',
+    disabilities: ['all', 'intellectual', 'multiple'],
+    ages: ['all', 'child', 'adult', 'senior'],
+    titleEn: 'Niramaya Health Insurance Scheme (National Trust)',
+    titleTa: 'நிராமயா மருத்துவக் காப்பீட்டுத் திட்டம் (தேசிய அறக்கட்டளை)',
+    benefitEn: 'Affordable health insurance for Autism, Cerebral Palsy, Intellectual & Multiple Disabilities (New: ₹500 Non-BPL / ₹250 BPL / ₹0 Legal Guardian)',
+    benefitTa: 'ஆட்டிசம், மூளை முடக்குவாதம், அறிவுசார் மற்றும் பல்வகை மாற்றுத்திறனாளிகளுக்கான மருத்துவக் காப்பீடு (புதிய பதிவு: ₹500 / ₹250 / ₹0)',
+    summaryEn: 'Official Government of India enrolment via The National Trust. Mandatory step first: log in to the UDID Portal and enable UDID Data Sharing Consent. Supports New Beneficiary & Renewal with WhatsApp e-Card delivery.',
+    summaryTa: 'இந்திய அரசு தேசிய அறக்கட்டளையின் அதிகாரப்பூர்வ மருத்துவக் காப்பீடு. முதலில் UDID தளத்தில் Data Sharing Consent வழங்குவது கட்டாயம். புதிய பதிவு மற்றும் புதுப்பித்தல் வசதியுடன் வாட்ஸ்அப் e-Card பெறலாம்.',
+    eligibilityEn: [
+      'Autism Spectrum Disorder, Cerebral Palsy, Intellectual Disability (Mental Retardation), or Multiple Disabilities.',
+      'Valid UDID / Enrolment Number with UDID Data Sharing Consent enabled on swavlambancard.gov.in.',
+      'Bank account must be either Beneficiary’s own account or Joint Account (passbook/cheque copy required).',
+      'New Fee: Non-BPL ₹500 | BPL ₹250 | Legal Guardian (other than natural parents) ₹0.',
+      'Renewal Fee: Non-BPL ₹250 | BPL ₹50 | Legal Guardian ₹0.'
+    ],
+    eligibilityTa: [
+      'ஆட்டிசம், மூளை முடக்குவாதம், அறிவுசார் மாற்றுத்திறன் அல்லது பல்வகை மாற்றுத்திறன் கொண்டவர்கள்.',
+      'swavlambancard.gov.in தளத்தில் UDID Data Sharing Consent வழங்கப்பட்ட செல்லுபடியாகும் UDID எண்.',
+      'வங்கிக் கணக்கு பயனாளியின் சொந்தக் கணக்கு அல்லது கூட்டுக் கணக்காக மட்டுமே இருக்க வேண்டும் (பாஸ்புக் / காசோலை நகல் கட்டாயம்).',
+      'புதிய பதிவுக் கட்டணம்: Non-BPL ₹500 | BPL ₹250 | சட்டப்பூர்வப் பாதுகாவலர் ₹0.',
+      'புதுப்பித்தல் கட்டணம்: Non-BPL ₹250 | BPL ₹50 | சட்டப்பூர்வப் பாதுகாவலர் ₹0.'
+    ],
+    documentsEn: [
+      'UDID / Enrolment Number & Date of Birth (with Data Sharing Consent enabled)',
+      'Existing Application ID (for Renewal only)',
+      'Own or Joint Bank Account Number, IFSC Code & Bank-linked Mobile Number',
+      'Passbook / Cancelled Cheque Copy',
+      'BPL Certificate (if BPL) or Legal Guardianship Certificate (if Legal Guardian)'
+    ],
+    documentsTa: [
+      'UDID / பதிவு எண் மற்றும் பிறந்த தேதி (Data Sharing Consent உடன்)',
+      'ஏற்கனவே உள்ள Application ID (புதுப்பித்தலுக்கு மட்டும்)',
+      'சொந்த அல்லது கூட்டு வங்கிக் கணக்கு எண், IFSC குறியீடு & வங்கி இணைத்த அலைபேசி எண்',
+      'பாஸ்புக் முதல் பக்கம் / காசோலை நகல்',
+      'BPL சான்றிதழ் (BPL எனில்) அல்லது சட்டப்பூர்வப் பாதுகாவலர் சான்றிதழ்'
+    ],
+    applyUrl: 'https://thenationaltrust.in/auth/Niramaya/HTML/new4.php',
+    applyLabelEn: 'Apply on Official Niramaya Portal',
+    applyLabelTa: 'அதிகாரப்பூர்வ நிராமயா தளத்தில் விண்ணப்பிக்க'
+  },
   {
     id: 'maintenance-allowance',
     category: 'pension',
