@@ -9,8 +9,8 @@ import { AccessibleModal } from '@/components/AccessibleModal';
 import {
   STATE_COMMISSIONERATE_CC,
   getPoliceUnitsForDistrict,
+  getRoutingMode,
   isDistrictSpOrCopRank,
-  isPriorityComplaintCategory,
   resolveAuthorityEmails
 } from '@/lib/complaintRouting';
 
@@ -188,7 +188,9 @@ export default function GrievancePage() {
     };
   }, [selectedDistrict]);
 
-  const isPriorityTrigger = isPriorityComplaintCategory(complaintType);
+  const routingMode = getRoutingMode(complaintType);
+  const isPriorityTrigger = routingMode === 'police-4';
+  const isWelfareThreeTrigger = routingMode === 'welfare-3';
 
   const routing = useMemo(
     () =>
@@ -209,17 +211,31 @@ export default function GrievancePage() {
 
   const handleComplaintTypeChange = (nextType: string) => {
     setComplaintType(nextType);
-    if (isPriorityComplaintCategory(nextType)) {
+    const nextMode = getRoutingMode(nextType);
+    if (nextMode === 'police-4') {
       setSelectedCcEmails(seniorOfficers.map((o) => o.email));
       announce(
         isTa
           ? 'முன்னுரிமை புகார் தூண்டப்பட்டது: 4 அதிகாரிகளுக்கும் (காவல் நிலையம், மாவட்ட ஆட்சியர், DDAWO, மாவட்ட SP / COP) நேரடி மின்னஞ்சல் (TO) தானாக அமைக்கப்பட்டது.'
           : 'Priority trigger activated: All 4 district authorities (Police Station, District Collector, DDAWO, and SP / COP) are now automatically mapped as primary TO recipients.'
       );
+    } else if (nextMode === 'welfare-3') {
+      setSelectedStateCcEmails(STATE_COMMISSIONERATE_CC.map((c) => c.email));
+      setSelectedCcEmails([]);
+      setErrors((prev) => ({ ...prev, station: undefined }));
+      announce(
+        isTa
+          ? 'நலத்திட்ட புகார் தூண்டப்பட்டது: 3 அதிகாரிகளுக்கும் (DDAWO, மாவட்ட ஆட்சியர், மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம்) நேரடி மின்னஞ்சல் (TO) தானாக அமைக்கப்பட்டது. காவல் நிலையம் தேர்வு இப்போது விருப்பத்தேர்வு.'
+          : 'Welfare routing activated: All 3 authorities (DDAWO, District Collector, and State Commissionerate) are now automatically mapped as primary TO recipients. Police Station selection is optional.'
+      );
+    } else {
+      setSelectedStateCcEmails(STATE_COMMISSIONERATE_CC.map((c) => c.email));
+      setSelectedCcEmails(seniorOfficers.map((o) => o.email));
     }
   };
 
   const toggleStateCcEmail = (em: string) => {
+    if (isWelfareThreeTrigger) return; // Locked ON during welfare-3 complaints
     setSelectedStateCcEmails((prev) => (prev.includes(em) ? prev.filter((x) => x !== em) : [...prev, em]));
   };
 
@@ -230,17 +246,34 @@ export default function GrievancePage() {
 
   const spOfficers = useMemo(() => seniorOfficers.filter((o) => o.group === 'sp'), [seniorOfficers]);
 
-  const totalCcOptionsCount = STATE_COMMISSIONERATE_CC.length + (isPriorityTrigger ? 0 : seniorOfficers.length);
+  const totalCcOptionsCount =
+    (isWelfareThreeTrigger ? 0 : STATE_COMMISSIONERATE_CC.length) +
+    (isPriorityTrigger ? 0 : seniorOfficers.length);
 
   const buildComplaintText = (refId?: string | null) => {
     const cat = COMPLAINT_CATEGORIES.find((c) => c.id === complaintType);
     const dis = RPWD_DISABILITIES.find((d) => d.en === disabilityType);
+    const dispatchLabel = isPriorityTrigger
+      ? 'PRIORITY 4-AUTHORITY DISPATCH (RPwD Sec. 7 & 92 / Sec. 12)'
+      : isWelfareThreeTrigger
+        ? 'WELFARE 3-AUTHORITY DISPATCH (DDAWO, Collector, State Commissionerate)'
+        : 'Standard Official Routing';
+    const toLabel = isPriorityTrigger
+      ? 'All 4 Authorities — Police Station, Collector, DDAWO, SP/COP'
+      : isWelfareThreeTrigger
+        ? 'All 3 Authorities — DDAWO, District Collector, State Commissionerate'
+        : 'Official Emails';
+    const ccLabel = isPriorityTrigger
+      ? 'State Commissionerate'
+      : isWelfareThreeTrigger
+        ? 'Optional CC'
+        : 'State Commissionerate / SP / COP';
     const lines = [
       `=== ${isTa ? 'மாற்றுத்திறனாளிகள் பாதுகாப்பு புகார்' : 'PwD PROTECTION COMPLAINT'} ===`,
       refId ? `Reference ID: ${refId}` : 'Status: Draft Preview',
-      `Dispatch Mode: ${isPriorityTrigger ? 'PRIORITY 4-AUTHORITY DISPATCH (RPwD Sec. 7 & 92 / Sec. 12)' : 'Standard Official Routing'}`,
-      `To (${isPriorityTrigger ? 'All 4 Authorities — Police Station, Collector, DDAWO, SP/COP' : 'Official Emails'}): ${toRecipientEmails.join(', ') || 'Select District & Police Station'}`,
-      `CC (${isPriorityTrigger ? 'State Commissionerate' : 'State Commissionerate / SP / COP'}): ${ccRecipientEmails.join(', ') || 'None selected'}`,
+      `Dispatch Mode: ${dispatchLabel}`,
+      `To (${toLabel}): ${toRecipientEmails.join(', ') || 'Select District'}`,
+      `CC (${ccLabel}): ${ccRecipientEmails.join(', ') || 'None selected'}`,
       '',
       `1. District: ${selectedDistrict ? `${selectedDistrict.nameEn} (${selectedDistrict.nameTa})` : '—'}`,
       `2. Police Station: ${selectedStation ? `${selectedStation.station} (${selectedStation.unitName}) ${selectedStation.email ? `| ${selectedStation.email}` : ''}` : '—'}`,
@@ -285,7 +318,7 @@ export default function GrievancePage() {
   const validate = (): boolean => {
     const next: FormErrors = {};
     if (!districtId) next.district = isTa ? 'மாவட்டத்தைத் தேர்ந்தெடுக்கவும்.' : 'Please select a district.';
-    if (!selectedStationKey && stations.length > 0) {
+    if (!isWelfareThreeTrigger && !selectedStationKey && stations.length > 0) {
       next.station = isTa ? 'காவல் நிலையத்தைத் தேர்ந்தெடுக்கவும்.' : 'Please select a police station.';
     }
     if (!complaintType) next.complaintType = isTa ? 'புகார் வகையைத் தேர்ந்தெடுக்கவும்.' : 'Please select a complaint category.';
@@ -342,9 +375,13 @@ export default function GrievancePage() {
         ? isTa
           ? `முன்னுரிமை புகார் 4 அதிகாரிகளுக்கும் தயாரிக்கப்பட்டது. குறிப்பு எண்: ${ref}`
           : `Priority complaint prepared for all 4 district authorities. Reference ID: ${ref}`
-        : isTa
-          ? `புகார் தயாரிக்கப்பட்டது. குறிப்பு எண்: ${ref}`
-          : `Complaint prepared. Reference ID: ${ref}`
+        : isWelfareThreeTrigger
+          ? isTa
+            ? `நலத்திட்ட புகார் 3 அதிகாரிகளுக்கும் (DDAWO, மாவட்ட ஆட்சியர், மாநில ஆணையரகம்) தயாரிக்கப்பட்டது. குறிப்பு எண்: ${ref}`
+            : `Welfare complaint prepared for all 3 authorities (DDAWO, Collector, State Commissionerate). Reference ID: ${ref}`
+          : isTa
+            ? `புகார் தயாரிக்கப்பட்டது. குறிப்பு எண்: ${ref}`
+            : `Complaint prepared. Reference ID: ${ref}`
     );
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -407,9 +444,13 @@ export default function GrievancePage() {
                   ? isTa
                     ? 'முன்னுரிமை புகார் 4 அதிகாரிகளுக்கும் அனுப்பத் தயாரானது!'
                     : 'Priority Complaint Ready for All 4 District Authorities!'
-                  : isTa
-                    ? 'புகார் சமர்ப்பிப்புக்குத் தயாரானது!'
-                    : 'Complaint Ready to Send!'}
+                  : isWelfareThreeTrigger
+                    ? isTa
+                      ? 'புகார் 3 நலத்திட்ட அதிகாரிகளுக்கும் அனுப்பத் தயாரானது!'
+                      : 'Complaint Ready for All 3 Welfare Authorities!'
+                    : isTa
+                      ? 'புகார் சமர்ப்பிப்புக்குத் தயாரானது!'
+                      : 'Complaint Ready to Send!'}
               </h2>
               <p>
                 <strong>{isTa ? 'குறிப்பு எண்:' : 'Reference ID:'}</strong>{' '}
@@ -422,25 +463,49 @@ export default function GrievancePage() {
                     : 'Priority Dispatch Trigger Active (RPwD Sec. 7 & 92 / Sec. 12) — All 4 authorities mapped as direct TO recipients:'}
                 </p>
               )}
-              <ol style={{ margin: '0.4rem 0 0.75rem', paddingLeft: '1.3rem', fontSize: '0.94rem', display: 'grid', gap: '0.2rem' }}>
-                <li>
-                  <strong>{isTa ? 'காவல் நிலையம்:' : 'Police Station:'}</strong>{' '}
-                  {routing.policeStationEmails.length > 0 ? <span lang="en">{routing.policeStationEmails.join(', ')}</span> : (isTa ? 'மின்னஞ்சல் இல்லை' : 'Not listed')}
-                </li>
-                <li>
-                  <strong>{isTa ? 'மாவட்ட ஆட்சியர்:' : 'District Collector:'}</strong>{' '}
-                  {routing.collectorEmail ? <span lang="en">{routing.collectorEmail}</span> : '—'}
-                </li>
-                <li>
-                  <strong>{isTa ? 'மாவட்ட நல அலுவலர் (DDAWO):' : 'District Differently Abled Welfare Officer (DDAWO):'}</strong>{' '}
-                  {routing.ddawoEmails.length > 0 ? <span lang="en">{routing.ddawoEmails.join(', ')}</span> : '—'}
-                </li>
-                <li>
-                  <strong>{isTa ? 'மாவட்ட காவல் கண்காணிப்பாளர் (SP / COP):' : 'Superintendent of Police (SP / COP):'}</strong>{' '}
-                  {routing.spEmails.length > 0 ? <span lang="en">{routing.spEmails.join(', ')}</span> : '—'}{' '}
-                  <em>({isPriorityTrigger ? (isTa ? 'நேரடி TO' : 'Direct TO') : (isTa ? 'CC' : 'CC')})</em>
-                </li>
-              </ol>
+              {isWelfareThreeTrigger && (
+                <p style={{ fontWeight: 700 }}>
+                  {isTa
+                    ? 'நலத்திட்ட புகார் தூண்டுதல் — கீழ்க்கண்ட 3 அதிகாரிகளுக்கும் நேரடிப் பெறுநராக (TO) மின்னஞ்சல் இணைக்கப்பட்டுள்ளது:'
+                    : 'Welfare Dispatch Trigger Active — All 3 authorities mapped as direct TO recipients:'}
+                </p>
+              )}
+              {isWelfareThreeTrigger ? (
+                <ol style={{ margin: '0.4rem 0 0.75rem', paddingLeft: '1.3rem', fontSize: '0.94rem', display: 'grid', gap: '0.2rem' }}>
+                  <li>
+                    <strong>{isTa ? 'மாவட்ட மாற்றுத்திறனாளிகள் நல அலுவலர் (DDAWO):' : 'District Differently Abled Welfare Officer (DDAWO):'}</strong>{' '}
+                    {routing.ddawoEmails.length > 0 ? <span lang="en">{routing.ddawoEmails.join(', ')}</span> : '—'}
+                  </li>
+                  <li>
+                    <strong>{isTa ? 'மாவட்ட ஆட்சியர்:' : 'District Collector:'}</strong>{' '}
+                    {routing.collectorEmail ? <span lang="en">{routing.collectorEmail}</span> : '—'}
+                  </li>
+                  <li>
+                    <strong>{isTa ? 'மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம்:' : 'Commissionerate for Welfare of the Differently Abled (State Commissioner):'}</strong>{' '}
+                    <span lang="en">{routing.stateCommissionerateEmails.join(', ')}</span>
+                  </li>
+                </ol>
+              ) : (
+                <ol style={{ margin: '0.4rem 0 0.75rem', paddingLeft: '1.3rem', fontSize: '0.94rem', display: 'grid', gap: '0.2rem' }}>
+                  <li>
+                    <strong>{isTa ? 'காவல் நிலையம்:' : 'Police Station:'}</strong>{' '}
+                    {routing.policeStationEmails.length > 0 ? <span lang="en">{routing.policeStationEmails.join(', ')}</span> : (isTa ? 'மின்னஞ்சல் இல்லை' : 'Not listed')}
+                  </li>
+                  <li>
+                    <strong>{isTa ? 'மாவட்ட ஆட்சியர்:' : 'District Collector:'}</strong>{' '}
+                    {routing.collectorEmail ? <span lang="en">{routing.collectorEmail}</span> : '—'}
+                  </li>
+                  <li>
+                    <strong>{isTa ? 'மாவட்ட நல அலுவலர் (DDAWO):' : 'District Differently Abled Welfare Officer (DDAWO):'}</strong>{' '}
+                    {routing.ddawoEmails.length > 0 ? <span lang="en">{routing.ddawoEmails.join(', ')}</span> : '—'}
+                  </li>
+                  <li>
+                    <strong>{isTa ? 'மாவட்ட காவல் கண்காணிப்பாளர் (SP / COP):' : 'Superintendent of Police (SP / COP):'}</strong>{' '}
+                    {routing.spEmails.length > 0 ? <span lang="en">{routing.spEmails.join(', ')}</span> : '—'}{' '}
+                    <em>({isPriorityTrigger ? (isTa ? 'நேரடி TO' : 'Direct TO') : (isTa ? 'CC' : 'CC')})</em>
+                  </li>
+                </ol>
+              )}
               <p>
                 <strong>{isTa ? 'பெறுநர் (TO):' : 'TO (Primary Recipients):'}</strong>{' '}
                 <span lang="en">{toRecipientEmails.join(', ')}</span>
@@ -452,9 +517,13 @@ export default function GrievancePage() {
                       ? isTa
                         ? 'நகல் (CC — மாநில ஆணையரகம்):'
                         : 'CC (State Commissionerate):'
-                      : isTa
-                        ? 'நகல் (CC — மாநில ஆணையரகம் / SP / COP):'
-                        : 'CC (State Commissionerate / SP / COP):'}
+                      : isWelfareThreeTrigger
+                        ? isTa
+                          ? 'நகல் (CC — விருப்பத்தேர்வு):'
+                          : 'CC (Optional):'
+                        : isTa
+                          ? 'நகல் (CC — மாநில ஆணையரகம் / SP / COP):'
+                          : 'CC (State Commissionerate / SP / COP):'}
                   </strong>{' '}
                   <span lang="en">{ccRecipientEmails.join(', ')}</span>
                 </p>
@@ -522,7 +591,13 @@ export default function GrievancePage() {
 
                   <div className="form-group">
                     <label htmlFor="c-station" className="form-label">
-                      {isTa ? 'காவல் நிலையத்தைத் தேர்ந்தெடுக்கவும் *' : 'Select Police Station *'}
+                      {isWelfareThreeTrigger
+                        ? isTa
+                          ? 'காவல் நிலையத்தைத் தேர்ந்தெடுக்கவும் (விருப்பத்தேர்வு)'
+                          : 'Select Police Station (Optional)'
+                        : isTa
+                          ? 'காவல் நிலையத்தைத் தேர்ந்தெடுக்கவும் *'
+                          : 'Select Police Station *'}
                     </label>
                     <select
                       id="c-station"
@@ -531,7 +606,7 @@ export default function GrievancePage() {
                       onChange={(e) => setSelectedStationKey(e.target.value)}
                       disabled={!districtId || stationsLoading}
                       aria-invalid={!!errors.station}
-                      required
+                      required={!isWelfareThreeTrigger}
                     >
                       <option value="">
                         {!districtId
@@ -550,7 +625,7 @@ export default function GrievancePage() {
                   </div>
                 </div>
 
-                <div className={isPriorityTrigger ? 'callout callout--warning' : 'callout callout--success'} style={{ marginTop: '1rem', marginBottom: 0 }}>
+                <div className={isPriorityTrigger || isWelfareThreeTrigger ? 'callout callout--warning' : 'callout callout--success'} style={{ marginTop: '1rem', marginBottom: 0 }}>
                   {isPriorityTrigger && (
                     <p style={{ margin: '0 0 0.65rem', fontWeight: 700, fontSize: '0.94rem' }}>
                       {isTa
@@ -559,7 +634,51 @@ export default function GrievancePage() {
                     </p>
                   )}
 
-                  {selectedDistrict && (
+                  {isWelfareThreeTrigger && (
+                    <p style={{ margin: '0 0 0.65rem', fontWeight: 700, fontSize: '0.94rem' }}>
+                      {isTa
+                        ? 'நலத்திட்ட புகார் தூண்டுதல் (பாகுபாடு / அணுகல்தன்மை / நலத்திட்டம் / UDID / உதவி உபகரணம்): கீழ்க்காணும் 3 அதிகாரிகளுக்கும் ஒரே நேரத்தில் நேரடி மின்னஞ்சல் (TO) தானாக இணைக்கப்பட்டுள்ளது.'
+                        : 'Welfare Dispatch Trigger Active (Discrimination / Accessibility / Scheme / UDID / Assistive Device): All 3 authorities below are automatically mapped as direct TO recipients.'}
+                    </p>
+                  )}
+
+                  {selectedDistrict && isWelfareThreeTrigger && (
+                    <div style={{ fontSize: '0.93rem' }}>
+                      <strong>
+                        {isTa
+                          ? 'நேரடி மின்னஞ்சல் பெறுநர்கள் — 3 அதிகாரிகள் (TO):'
+                          : 'Auto-Mapped 3 Official Authorities (Direct TO):'}
+                      </strong>
+                      <ol style={{ margin: '0.35rem 0 0', paddingLeft: '1.35rem', display: 'grid', gap: '0.25rem' }}>
+                        <li>
+                          <strong>{isTa ? 'மாவட்ட மாற்றுத்திறனாளிகள் நல அலுவலர் (DDAWO):' : 'District Differently Abled Welfare Officer (DDAWO):'}</strong>{' '}
+                          {selectedDistrict.email && (
+                            <a href={`mailto:${selectedDistrict.email}`} lang="en">{selectedDistrict.email}</a>
+                          )}
+                          {(selectedDistrict.additionalOffices || []).map((ext) => (
+                            <React.Fragment key={ext.labelEn}>
+                              {', '}
+                              <span>{isTa ? ext.labelTa : ext.labelEn}: </span>
+                              <a href={`mailto:${ext.email}`} lang="en">{ext.email}</a>
+                            </React.Fragment>
+                          ))}
+                        </li>
+                        <li>
+                          <strong>{isTa ? 'மாவட்ட ஆட்சியர்:' : 'District Collector:'}</strong>{' '}
+                          <a href={`mailto:${selectedDistrict.collectorEmail}`} lang="en">{selectedDistrict.collectorEmail}</a>
+                        </li>
+                        <li>
+                          <strong>{isTa ? 'மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம்:' : 'Commissionerate for Welfare of the Differently Abled (State Commissioner):'}</strong>{' '}
+                          <span lang="en">{STATE_COMMISSIONERATE_CC.map((c) => c.email).join(', ')}</span>{' '}
+                          <strong style={{ fontSize: '0.82rem' }}>
+                            [{isTa ? 'நேரடி TO — தானாக இணைப்பு' : 'Auto-included in TO'}]
+                          </strong>
+                        </li>
+                      </ol>
+                    </div>
+                  )}
+
+                  {selectedDistrict && !isWelfareThreeTrigger && (
                     <div style={{ fontSize: '0.93rem' }}>
                       <strong>
                         {isPriorityTrigger
@@ -583,7 +702,7 @@ export default function GrievancePage() {
                               )}
                             </>
                           ) : (
-                            <span className="field-hint">{isTa ? 'கீழே/மேலே காவல் நிலையத்தைத் தேர்வு செய்க' : 'Select a police station above'}</span>
+                            <span className="field-hint">{isTa ? 'மேலே காவல் நிலையத்தைத் தேர்வு செய்க' : 'Select a police station above'}</span>
                           )}
                         </li>
                         <li>
@@ -627,9 +746,13 @@ export default function GrievancePage() {
                           ? isTa
                             ? `நகல் பெறுநர்கள் (CC — மாநில ஆணையரகம்: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
                             : `CC Copies (State Commissionerate: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
-                          : isTa
-                            ? `நகல் பெறுநர்கள் (CC — மாநில ஆணையரகம் / SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
-                            : `CC Copies (State Commissionerate / SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`}
+                          : isWelfareThreeTrigger
+                            ? isTa
+                              ? `கூடுதல் விருப்ப நகல் (CC — SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
+                              : `Optional CC (SP / COP — not required for welfare complaints: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
+                            : isTa
+                              ? `நகல் பெறுநர்கள் (CC — மாநில ஆணையரகம் / SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`
+                              : `CC Copies (State Commissionerate / SP / COP: ${ccRecipientEmails.length}/${totalCcOptionsCount})`}
                       </strong>
                       <div style={{ display: 'flex', gap: '0.4rem' }}>
                         <button
@@ -648,7 +771,7 @@ export default function GrievancePage() {
                           className="btn btn--ghost btn--sm"
                           style={{ minHeight: '30px', padding: '0.1rem 0.55rem', fontSize: '0.8rem' }}
                           onClick={() => {
-                            setSelectedStateCcEmails([]);
+                            if (!isWelfareThreeTrigger) setSelectedStateCcEmails([]);
                             if (!isPriorityTrigger) setSelectedCcEmails([]);
                           }}
                         >
@@ -659,18 +782,30 @@ export default function GrievancePage() {
 
                     <div style={{ marginBottom: spOfficers.length > 0 ? '0.65rem' : 0 }}>
                       <div style={{ fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.25rem' }}>
-                        {isTa ? 'மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம்:' : 'State Commissionerate for Welfare of the Differently Abled:'}
+                        {isWelfareThreeTrigger
+                          ? isTa
+                            ? 'மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம் (நேரடி TO பெறுநராகப் பூட்டப்பட்டுள்ளது):'
+                            : 'State Commissionerate (Welfare Trigger — locked as direct TO recipient):'
+                          : isTa
+                            ? 'மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம்:'
+                            : 'State Commissionerate for Welfare of the Differently Abled:'}
                       </div>
                       <div style={{ display: 'grid', gap: '0.25rem' }}>
                         {STATE_COMMISSIONERATE_CC.map((c) => (
                           <label key={c.email} className="switch-row" style={{ minHeight: '28px', fontSize: '0.88rem' }}>
                             <input
                               type="checkbox"
-                              checked={selectedStateCcEmails.includes(c.email)}
+                              checked={isWelfareThreeTrigger || selectedStateCcEmails.includes(c.email)}
+                              disabled={isWelfareThreeTrigger}
                               onChange={() => toggleStateCcEmail(c.email)}
                             />
                             <span>
                               <strong>{isTa ? c.labelTa : c.labelEn}</strong> (<a href={`mailto:${c.email}`} lang="en">{c.email}</a>)
+                              {isWelfareThreeTrigger && (
+                                <span style={{ marginLeft: '0.4rem', fontWeight: 700, fontSize: '0.78rem' }}>
+                                  ({isTa ? 'TO — கட்டாயம்' : 'TO — Required'})
+                                </span>
+                              )}
                             </span>
                           </label>
                         ))}
@@ -737,8 +872,8 @@ export default function GrievancePage() {
                     </select>
                     <p className="field-hint">
                       {isTa
-                        ? 'RPwD பிரிவு 7 & 92 (வன்முறை/துன்புறுத்தல்) அல்லது பிரிவு 12 (காவல் பாதுகாப்பு/FIR) தேர்வு செய்தால், தேர்ந்தெடுக்கப்பட்ட மாவட்டத்தின் 4 அதிகாரிகளுக்கும் (காவல் நிலையம், ஆட்சியர், DDAWO, SP/COP) தானாக நேரடி மின்னஞ்சல் (TO) அனுப்பத் தயாரிக்கப்படும்.'
-                        : 'Selecting RPwD Sec. 7 & 92 (Violence/Harassment) or Sec. 12 (Police Protection/FIR) automatically triggers direct TO routing to all 4 district authorities: Police Station, Collector, DDAWO, and SP / COP.'}
+                        ? '• வன்முறை/துன்புறுத்தல் (பிரிவு 7 & 92) & காவல் பாதுகாப்பு/FIR (பிரிவு 12): 4 அதிகாரிகளுக்கும் (காவல் நிலையம், ஆட்சியர், DDAWO, SP/COP) நேரடி TO. • பாகுபாடு, அணுகல்தன்மை, நலத்திட்டம், UDID, உதவி உபகரணம்: 3 அதிகாரிகளுக்கும் (DDAWO, ஆட்சியர், மாநில ஆணையரகம்) நேரடி TO.'
+                        : '• Sec. 7 & 92 / Sec. 12: direct TO to 4 authorities (Police Station, Collector, DDAWO, SP/COP). • Discrimination, Accessibility, Scheme, UDID, Assistive Device: direct TO to 3 authorities (DDAWO, Collector, State Commissionerate).'}
                     </p>
                     {isPriorityTrigger && (
                       <div className="callout callout--warning" role="status" style={{ marginTop: '0.5rem', marginBottom: 0, padding: '0.55rem 0.85rem', fontSize: '0.88rem' }}>
@@ -746,6 +881,15 @@ export default function GrievancePage() {
                           {isTa
                             ? '✓ தானியங்கி 4-அதிகாரி மின்னஞ்சல் தூண்டுதல் செயலில் உள்ளது (காவல் நிலையம் + மாவட்ட ஆட்சியர் + DDAWO + SP/COP).'
                             : '✓ Auto-dispatch trigger active for all 4 authorities (Police Station + Collector + DDAWO + SP/COP).'}
+                        </strong>
+                      </div>
+                    )}
+                    {isWelfareThreeTrigger && (
+                      <div className="callout callout--warning" role="status" style={{ marginTop: '0.5rem', marginBottom: 0, padding: '0.55rem 0.85rem', fontSize: '0.88rem' }}>
+                        <strong>
+                          {isTa
+                            ? '✓ தானியங்கி 3-அதிகாரி மின்னஞ்சல் தூண்டுதல் செயலில் உள்ளது (DDAWO + மாவட்ட ஆட்சியர் + மாநில மாற்றுத்திறனாளிகள் நல ஆணையரகம்).'
+                            : '✓ Auto-dispatch trigger active for all 3 authorities (DDAWO + District Collector + State Commissionerate).'}
                         </strong>
                       </div>
                     )}

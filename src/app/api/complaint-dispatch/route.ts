@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
 
   const selectedOptionalSpEmails = Array.isArray(body.selectedOptionalSpEmails)
     ? body.selectedOptionalSpEmails
-    : spOfficers.map((o) => o.email);
+    : [];
 
   const routing = resolveAuthorityEmails({
     district,
@@ -144,6 +144,9 @@ export async function POST(req: NextRequest) {
       },
       ddawo: {
         emails: routing.ddawoEmails
+      },
+      stateCommissionerate: {
+        emails: routing.stateCommissionerateEmails
       },
       superintendentOfPolice: {
         officers: spOfficers,

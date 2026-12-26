@@ -14,11 +14,30 @@ export const STATE_COMMISSIONERATE_CC = [
 ] as const;
 
 export const PRIORITY_COMPLAINT_CATEGORIES = ['protection', 'legal'] as const;
+export const WELFARE_THREE_CATEGORIES = [
+  'discrimination',
+  'accessibility',
+  'scheme',
+  'udid',
+  'device'
+] as const;
 
 export type PriorityComplaintCategory = (typeof PRIORITY_COMPLAINT_CATEGORIES)[number];
+export type WelfareThreeCategory = (typeof WELFARE_THREE_CATEGORIES)[number];
+export type RoutingMode = 'police-4' | 'welfare-3' | 'standard';
 
 export function isPriorityComplaintCategory(complaintType: string): boolean {
   return (PRIORITY_COMPLAINT_CATEGORIES as readonly string[]).includes(complaintType);
+}
+
+export function isWelfareThreeCategory(complaintType: string): boolean {
+  return (WELFARE_THREE_CATEGORIES as readonly string[]).includes(complaintType);
+}
+
+export function getRoutingMode(complaintType: string): RoutingMode {
+  if (isPriorityComplaintCategory(complaintType)) return 'police-4';
+  if (isWelfareThreeCategory(complaintType)) return 'welfare-3';
+  return 'standard';
 }
 
 export function getPoliceUnitsForDistrict(districtId: string, nameEn: string): string[] {
@@ -61,14 +80,18 @@ export interface MappedSpOfficer {
 }
 
 export interface AuthorityRoutingResult {
+  routingMode: RoutingMode;
   priorityTrigger: boolean;
+  welfareThreeTrigger: boolean;
   policeStationEmails: string[];
   collectorEmail: string | null;
   ddawoEmails: string[];
+  stateCommissionerateEmails: string[];
   spEmails: string[];
   toRecipients: string[];
   ccRecipients: string[];
   allFourReady: boolean;
+  allThreeWelfareReady: boolean;
 }
 
 export function resolveAuthorityEmails(params: {
@@ -90,7 +113,10 @@ export function resolveAuthorityEmails(params: {
     selectedStateCcEmails
   } = params;
 
-  const priorityTrigger = isPriorityComplaintCategory(complaintType);
+  const routingMode = getRoutingMode(complaintType);
+  const priorityTrigger = routingMode === 'police-4';
+  const welfareThreeTrigger = routingMode === 'welfare-3';
+
   const cleanEmail = (v?: string | null) => {
     const t = String(v || '').trim();
     return t.includes('@') ? t : '';
@@ -110,6 +136,8 @@ export function resolveAuthorityEmails(params: {
   }
   const ddawoEmails = Array.from(new Set(ddawoList));
 
+  const stateCommissionerateEmails = STATE_COMMISSIONERATE_CC.map((c) => c.email);
+
   // For multi-unit districts (e.g., Madurai Rural SP + Madurai City COP),
   // prioritize the SP/COP matching the selected station's unit first, while still mapping all district SP/COP emails.
   const orderedSp = [...spOfficers].sort((a, b) => {
@@ -119,52 +147,98 @@ export function resolveAuthorityEmails(params: {
   });
   const spEmails = Array.from(new Set(orderedSp.map((o) => cleanEmail(o.email)).filter(Boolean)));
 
-  const baseTo = [
-    ...policeStationEmails,
-    ...(collectorEmail ? [collectorEmail] : []),
-    ...ddawoEmails
-  ];
-
   const validStateCc = Array.from(new Set(selectedStateCcEmails.map(cleanEmail).filter(Boolean)));
   const validOptionalSpCc = Array.from(new Set(selectedOptionalSpEmails.map(cleanEmail).filter(Boolean)));
 
-  if (priorityTrigger) {
-    // Priority trigger (RPwD Sec. 7 & 92 OR Sec. 12): ALL 4 authorities routed directly into TO.
-    const toRecipients = Array.from(new Set([...baseTo, ...spEmails]));
+  const allFourReady =
+    policeStationEmails.length > 0 &&
+    !!collectorEmail &&
+    ddawoEmails.length > 0 &&
+    spEmails.length > 0;
+
+  const allThreeWelfareReady =
+    ddawoEmails.length > 0 &&
+    !!collectorEmail &&
+    stateCommissionerateEmails.length > 0;
+
+  if (routingMode === 'police-4') {
+    // RPwD Sec. 7 & 92 OR Sec. 12: ALL 4 authorities routed directly into TO.
+    const toRecipients = Array.from(
+      new Set([
+        ...policeStationEmails,
+        ...(collectorEmail ? [collectorEmail] : []),
+        ...ddawoEmails,
+        ...spEmails
+      ])
+    );
     const ccRecipients = validStateCc.filter((em) => !toRecipients.includes(em));
     return {
+      routingMode,
       priorityTrigger: true,
+      welfareThreeTrigger: false,
       policeStationEmails,
       collectorEmail,
       ddawoEmails,
+      stateCommissionerateEmails,
       spEmails,
       toRecipients,
       ccRecipients,
-      allFourReady:
-        policeStationEmails.length > 0 &&
-        !!collectorEmail &&
-        ddawoEmails.length > 0 &&
-        spEmails.length > 0
+      allFourReady,
+      allThreeWelfareReady
+    };
+  }
+
+  if (routingMode === 'welfare-3') {
+    // Discrimination (Sec. 3), Accessibility, Welfare Scheme, UDID, Assistive Device:
+    // Auto-route directly to ALL 3 welfare authorities in TO:
+    // 1. DDAWO, 2. District Collector, 3. State Commissionerate (scd.tn@nic.in, scdatn@gmail.com).
+    const toRecipients = Array.from(
+      new Set([
+        ...ddawoEmails,
+        ...(collectorEmail ? [collectorEmail] : []),
+        ...stateCommissionerateEmails
+      ])
+    );
+    const ccRecipients = validOptionalSpCc.filter((em) => !toRecipients.includes(em));
+    return {
+      routingMode,
+      priorityTrigger: false,
+      welfareThreeTrigger: true,
+      policeStationEmails,
+      collectorEmail,
+      ddawoEmails,
+      stateCommissionerateEmails,
+      spEmails,
+      toRecipients,
+      ccRecipients,
+      allFourReady,
+      allThreeWelfareReady
     };
   }
 
   // Standard routing: Police Station, Collector, DDAWO in TO; State Commissionerate + selected SP/COP in CC.
-  const toRecipients = Array.from(new Set(baseTo));
+  const toRecipients = Array.from(
+    new Set([
+      ...policeStationEmails,
+      ...(collectorEmail ? [collectorEmail] : []),
+      ...ddawoEmails
+    ])
+  );
   const ccRecipients = Array.from(new Set([...validStateCc, ...validOptionalSpCc])).filter(
     (em) => !toRecipients.includes(em)
   );
   return {
+    routingMode,
     priorityTrigger: false,
+    welfareThreeTrigger: false,
     policeStationEmails,
     collectorEmail,
     ddawoEmails,
+    stateCommissionerateEmails,
     spEmails,
     toRecipients,
     ccRecipients,
-    allFourReady:
-      policeStationEmails.length > 0 &&
-      !!collectorEmail &&
-      ddawoEmails.length > 0 &&
-      spEmails.length > 0
+    allFourReady,
+    allThreeWelfareReady
   };
 }
