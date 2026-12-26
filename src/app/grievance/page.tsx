@@ -39,10 +39,12 @@ interface FormErrors {
   station?: string;
   complaintType?: string;
   disabilityType?: string;
+  udidNumber?: string;
   incidentDate?: string;
   details?: string;
   name?: string;
   mobile?: string;
+  whatsapp?: string;
 }
 
 const COMPLAINT_CATEGORIES = [
@@ -87,6 +89,8 @@ export default function GrievancePage() {
   // Section 5: Complainant Details
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [whatsappSameAsMobile, setWhatsappSameAsMobile] = useState(false);
   const [email, setEmail] = useState('');
   const [relationship, setRelationship] = useState('');
   const [address, setAddress] = useState('');
@@ -287,6 +291,7 @@ export default function GrievancePage() {
       '',
       `5. Complainant Name: ${name.trim() || '—'}`,
       `   Mobile Number: ${mobile.trim() || '—'}`,
+      `   WhatsApp Number: ${(whatsappSameAsMobile ? mobile : whatsapp).trim() || 'Not provided'}`,
       `   Email: ${email.trim() || 'Not provided'}`,
       `   Relationship: ${relationship.trim() || 'Not provided'}`,
       `   Address: ${address.trim() || 'Not provided'}`,
@@ -322,6 +327,11 @@ export default function GrievancePage() {
     }
     if (!complaintType) next.complaintType = isTa ? 'புகார் வகையைத் தேர்ந்தெடுக்கவும்.' : 'Please select a complaint category.';
     if (!disabilityType) next.disabilityType = isTa ? 'மாற்றுத்திறன் வகையைத் தேர்ந்தெடுக்கவும்.' : 'Please select disability type (RPwD Act 2016).';
+    if (udidNumber.trim().replace(/\s+/g, '').length < 8) {
+      next.udidNumber = isTa
+        ? 'கட்டாயமான UDID அட்டை எண்ணை (குறைந்தது 8 எழுத்து/எண்கள்) உள்ளிடவும்.'
+        : 'UDID Card Number is mandatory (enter at least 8 alphanumeric characters).';
+    }
     if (!incidentDate) next.incidentDate = isTa ? 'சம்பவம் நடந்த தேதியை உள்ளிடவும்.' : 'Please select the incident date.';
     if (details.trim().length < 15) {
       next.details = isTa ? 'குறைந்தது 15 எழுத்துக்களில் புகார் விவரத்தை எழுதவும்.' : 'Please write at least 15 characters describing the incident.';
@@ -329,6 +339,10 @@ export default function GrievancePage() {
     if (name.trim().length < 2) next.name = isTa ? 'புகாரளிப்பவர் பெயரை உள்ளிடவும்.' : 'Please enter your full legal name.';
     if (!/^[+]?[\d\s\-]{10,13}$/.test(mobile.trim())) {
       next.mobile = isTa ? 'செல்லுபடியாகும் 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.' : 'Please enter a valid 10-digit mobile number.';
+    }
+    const effectiveWa = (whatsappSameAsMobile ? mobile : whatsapp).trim();
+    if (effectiveWa && !/^[+]?[\d\s\-]{10,13}$/.test(effectiveWa)) {
+      next.whatsapp = isTa ? 'செல்லுபடியாகும் 10 இலக்க வாட்ஸ்அப் எண்ணை உள்ளிடவும்.' : 'Please enter a valid 10-digit WhatsApp number.';
     }
 
     setErrors(next);
@@ -920,7 +934,7 @@ export default function GrievancePage() {
 
                 <div className="form-group" style={{ marginTop: '1rem' }}>
                   <label htmlFor="c-udid" className="form-label">
-                    {isTa ? 'UDID அட்டை எண் / UNIQUE DISABILITY ID CARD NUMBER (விருப்பத்தேர்வு)' : 'UDID Card Number (Optional)'}
+                    {isTa ? 'UDID அட்டை எண் / UNIQUE DISABILITY ID CARD NUMBER * (கட்டாயம்)' : 'UDID Card Number * (Mandatory)'}
                   </label>
                   <input
                     id="c-udid"
@@ -929,9 +943,15 @@ export default function GrievancePage() {
                     value={udidNumber}
                     onChange={(e) => setUdidNumber(e.target.value)}
                     placeholder={isTa ? 'எ.கா. TN2610120260012345' : 'e.g. TN2610120260012345'}
+                    aria-invalid={!!errors.udidNumber}
+                    required
                   />
+                  {errors.udidNumber && <p className="field-error">{errors.udidNumber}</p>}
                   <p className="field-hint">
-                    * Swavlamban Unique Disability ID (UDID) Card issued by Government of India / மத்திய அரசால் வழங்கப்பட்ட மாற்றுத்திறனாளி அடையாள அட்டை எண்
+                    * Mandatory — Swavlamban Unique Disability ID (UDID) Card issued by Government of India / மத்திய அரசால் வழங்கப்பட்ட மாற்றுத்திறனாளி அடையாள அட்டை எண் கட்டாயம்.{' '}
+                    <a href="https://www.swavlambancard.gov.in/" target="_blank" rel="noopener noreferrer">
+                      swavlambancard.gov.in ↗
+                    </a>
                   </p>
                 </div>
               </section>
@@ -1032,12 +1052,44 @@ export default function GrievancePage() {
                       className="form-control"
                       autoComplete="tel"
                       value={mobile}
-                      onChange={(e) => setMobile(e.target.value)}
+                      onChange={(e) => {
+                        setMobile(e.target.value);
+                        if (whatsappSameAsMobile) setWhatsapp(e.target.value);
+                      }}
                       placeholder="10-digit Mobile Number"
                       aria-invalid={!!errors.mobile}
                       required
                     />
                     {errors.mobile && <p className="field-error">{errors.mobile}</p>}
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="c-whatsapp" className="form-label">
+                      {isTa ? 'வாட்ஸ்அப் எண் / WhatsApp Number (விருப்பத்தேர்வு)' : 'WhatsApp Number (Optional)'}
+                    </label>
+                    <input
+                      id="c-whatsapp"
+                      type="tel"
+                      className="form-control"
+                      value={whatsappSameAsMobile ? mobile : whatsapp}
+                      disabled={whatsappSameAsMobile}
+                      onChange={(e) => setWhatsapp(e.target.value)}
+                      placeholder={isTa ? '10 இலக்க வாட்ஸ்அப் எண்' : '10-digit WhatsApp Number'}
+                      aria-invalid={!!errors.whatsapp}
+                    />
+                    <label className="switch-row" style={{ minHeight: '28px', fontSize: '0.84rem', marginTop: '0.35rem' }}>
+                      <input
+                        type="checkbox"
+                        checked={whatsappSameAsMobile}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setWhatsappSameAsMobile(checked);
+                          if (checked) setWhatsapp(mobile);
+                        }}
+                      />
+                      <span>{isTa ? 'கைபேசி எண்ணே எனது வாட்ஸ்அப் எண்' : 'Same as Mobile Number'}</span>
+                    </label>
+                    {errors.whatsapp && <p className="field-error">{errors.whatsapp}</p>}
                   </div>
 
                   <div className="form-group">
